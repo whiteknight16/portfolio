@@ -57,7 +57,7 @@ copy (
   union all select 'sections', row_to_json(t)::text from (select key,label,enabled,sort_order from public.site_sections) t
   union all select 'experiences', row_to_json(t)::text from (select role,company,location,start_date,end_date,is_current,highlights,tags,sort_order from public.experiences) t
   union all select 'skills', row_to_json(t)::text from (select name,category,sort_order from public.skills) t
-  union all select 'projects', row_to_json(t)::text from (select title,slug,summary,content,cover_image_url,tags,links,featured,label,status,sort_order from public.projects) t
+  union all select 'projects', row_to_json(t)::text from (select title,slug,summary,content,cover_image_url,tags,links,featured,label,kind,recording_url,status,sort_order from public.projects) t
   union all select 'achievements', row_to_json(t)::text from (select title,description,sort_order from public.achievements) t
   union all select 'education', row_to_json(t)::text from (select degree,institution,location,start_date,end_date,description,sort_order from public.education) t
   order by 1, 2
@@ -106,15 +106,15 @@ fi
 cmp -s "$TMP/setup-fresh.dump" "$TMP/setup2.dump" || fail "setup.sql is not deterministic"
 echo "  ok: seed dump == setup dump ($(wc -l < "$TMP/seed.dump" | tr -d ' ') rows)"
 
-echo "== 4. migrations 0001..0006 match setup.sql schema"
+echo "== 4. migrations 0001..0008 match setup.sql schema"
 start; C="$CONTAINER"
 run_file "$C" "$DIR/tests/stubs.sql"
-for f in "$DIR"/migrations/000[1-6]_*.sql; do run_file "$C" "$f"; done
+for f in "$DIR"/migrations/000[1-8]_*.sql; do run_file "$C" "$f"; done
 cols "$A" > "$TMP/cols-setup"
 cols "$C" > "$TMP/cols-mig"
 diff "$TMP/cols-setup" "$TMP/cols-mig" || fail "column sets differ between setup.sql and migrations"
 for col in profile.handle profile.tagline profile.career_start_date profile.now profile.now_updated_at profile.highlights \
-           posts.source_title posts.source_url posts.source_kind posts.tldr experiences.tags projects.label subscribers.email; do
+           posts.source_title posts.source_url posts.source_kind posts.tldr experiences.tags projects.label projects.kind projects.recording_url contact_messages.kind subscribers.email; do
   grep -q "^$col:" "$TMP/cols-mig" || fail "missing column $col"
 done
 expect "$C" "select count(*) from storage.buckets" 2 "buckets from migrations"
@@ -129,6 +129,9 @@ bad() { # container, sql, label : must fail
 for X in "$A" "$C"; do
   bad "$X" "insert into public.posts (title,slug,tldr) values ('t','s1','{a,b,c,d}')" "tldr > 3"
   bad "$X" "insert into public.posts (title,slug,source_kind) values ('t','s2','movie')" "bad source_kind"
+  bad "$X" "insert into public.projects (title,slug,kind) values ('t','k1','nope')" "bad project kind"
+  bad "$X" "insert into public.contact_messages (name,email,message,kind) values ('n','e','m','nope')" "bad message kind"
+  q "$X" "insert into public.contact_messages (name,email,message) values ('n','e','m')" >/dev/null
   bad "$X" "insert into public.subscribers (email) values ('Mixed@Case.com')" "upper-case email"
   bad "$X" "insert into public.subscribers (email,status) values ('a@b.com','nope')" "bad subscriber status"
   q "$X" "insert into public.posts (title,slug,source_kind,tldr) values ('t','ok1','video','{a,b,c}')" >/dev/null
@@ -150,9 +153,16 @@ expect "$D" "select count(*) from public.projects" 5 "projects after 0007 x2"
 q "$D" "delete from public.projects where slug='ivf-assistant'" >/dev/null
 run_file "$D" "$DIR/migrations/0007_ivf_assistant.sql"
 run_file "$D" "$DIR/migrations/0007_ivf_assistant.sql"
+# as if 0008 had never run, then run it twice
+q "$D" "alter table public.projects drop column kind, drop column recording_url; alter table public.contact_messages drop column kind" >/dev/null
+run_file "$D" "$DIR/migrations/0008_client_work.sql"
+expect "$D" "select string_agg(slug,',' order by slug) from public.projects where kind='client'" "ivf-assistant,rec-mirzapur" "client projects after 0008"
+q "$D" "update public.projects set kind='personal' where slug='rec-mirzapur'" >/dev/null
+run_file "$D" "$DIR/migrations/0008_client_work.sql"
+expect "$D" "select kind from public.projects where slug='rec-mirzapur'" personal "admin's choice survives 0008 re-run"
 dump "$D" > "$TMP/mig7.dump"
 grep -c '"slug":"ivf-assistant"' "$TMP/mig7.dump" | grep -qx 1 || fail "0007 row count in dump"
-diff <(grep '"slug":"ivf-assistant"' "$TMP/mig7.dump") <(grep '"slug":"ivf-assistant"' "$TMP/setup2.dump") >/dev/null || fail "0007 row differs from setup.sql row"
-echo "  ok: 0007 row == setup.sql row"
+diff <(grep '"slug":"ivf-assistant"' "$TMP/mig7.dump") <(grep '"slug":"ivf-assistant"' "$TMP/setup2.dump") >/dev/null || fail "0007 + 0008 row differs from setup.sql row"
+echo "  ok: 0007 + 0008 row == setup.sql row"
 
 echo "SMOKE OK"

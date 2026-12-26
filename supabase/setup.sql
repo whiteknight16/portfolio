@@ -145,6 +145,32 @@ alter table public.posts add constraint posts_tldr_max_3
 alter table public.experiences add column if not exists tags text[] not null default '{}';
 alter table public.projects    add column if not exists label text;
 
+-- Client work, recordings and message type (mirrors migrations/0008_client_work.sql).
+do $$
+begin
+  if not exists (
+    select 1 from information_schema.columns
+    where table_schema = 'public' and table_name = 'projects' and column_name = 'kind'
+  ) then
+    alter table public.projects add column kind text not null default 'personal';
+    update public.projects set kind = 'client' where slug in ('ivf-assistant', 'quisper-ai', 'rec-mirzapur');
+    -- IVF Assistant is Quisper.ai. The slug, and so the address, stays.
+    update public.projects
+      set title = 'Quisper.ai', content = replace(content, 'The IVF Assistant sits in', 'Quisper.ai sits in')
+      where slug = 'ivf-assistant' and title = 'IVF Assistant';
+  end if;
+end $$;
+
+alter table public.projects drop constraint if exists projects_kind_check;
+alter table public.projects add constraint projects_kind_check check (kind in ('personal', 'client'));
+
+alter table public.projects add column if not exists recording_url text; -- link to an MP4/WebM file
+
+alter table public.contact_messages add column if not exists kind text;
+alter table public.contact_messages drop constraint if exists contact_messages_kind_check;
+alter table public.contact_messages add constraint contact_messages_kind_check
+  check (kind is null or kind in ('project', 'role'));
+
 create table if not exists public.subscribers (
   id uuid primary key default gen_random_uuid(),
   email text not null unique check (email = lower(email)),
@@ -316,9 +342,9 @@ insert into public.profile (
 )
 select
   'Harsh Pandey' as full_name,
-  'AI engineer & builder' as title,
+  'AI product engineer' as title,
   'Knight Developer' as handle,
-  'I build AI that *does the actual work*: not chatbots, but interviewers and tutors that run live, on voice and video.' as headline,
+  'I build AI that talks to people and does the whole job: tutors that teach, interviewers that interview.' as headline,
   'I''ve spent the last {years} years shipping these to production, and owning everything that breaks around them. Here I write about what I''m building, what goes wrong, and what I''m figuring out next.' as tagline,
   'I''m Harsh Pandey, known online as Knight Developer. I build AI that does real work: systems that take over a job a person used to do, end to end. Over the last {years} years that has meant an AI interviewer that runs live, multi-round spoken interviews, and an AI tutor that teaches over voice and video, sets the test, marks it and moves the learner on. I care about the whole system around the model as much as the model itself: the real-time voice layer, the FastAPI and Postgres services, the jobs, retries and migrations, and the part where it breaks in production and someone has to fix it. Before that I was the first engineering hire at an early-stage startup, built a GenAI assistant at EY, and reached the Smart India Hackathon 2024 grand finale. This site is where I write about what I''m building, what goes wrong, and what I''m learning next, including machine learning from first principles.' as bio,
   '/profile.png' as avatar_url,
@@ -454,7 +480,7 @@ where not exists (select 1 from public.skills);
 
 -- projects (label = small tag on the card; featured ones appear on the home page)
 insert into public.projects (
-  title, slug, summary, content, cover_image_url, tags, links, featured, label, status, sort_order, published_at
+  title, slug, summary, content, cover_image_url, tags, links, featured, label, kind, status, sort_order, published_at
 )
 select
   v.title::text,
@@ -466,15 +492,16 @@ select
   v.links::jsonb,
   v.featured::boolean,
   v.label::text,
+  case when v.slug in ('ivf-assistant', 'rec-mirzapur') then 'client' else 'personal' end,
   v.status::text,
   v.sort_order::int,
   v.published_at::timestamptz
 from (values
   (
-    'IVF Assistant',
+    'Quisper.ai',
     'ivf-assistant',
     'A live copilot for IVF clinic counsellors: it listens to the counselling conversation and prompts the relationship manager with the right thing to say at the right moment, so more consultations turn into treatment.',
-    '<p>IVF clinics rely on counsellors and relationship managers (RMs) to guide patients through one of the biggest decisions of their lives. How that conversation goes decides whether a patient moves ahead with treatment, and the quality of it varies a lot from one RM to the next.</p><p>The IVF Assistant sits in on the conversation and helps the RM in the moment.</p><ul><li><strong>Live prompting:</strong> it listens to the whole counselling conversation and suggests what to say next: the question to ask, the concern to address, the information the patient still needs.</li><li><strong>Gamification for RMs:</strong> streaks and progress, so using the assistant becomes a daily habit rather than a chore.</li><li><strong>Multi-level admin panel:</strong> every stakeholder sees what the people reporting to them are doing, from individual RMs up to clinic leadership.</li></ul>',
+    '<p>IVF clinics rely on counsellors and relationship managers (RMs) to guide patients through one of the biggest decisions of their lives. How that conversation goes decides whether a patient moves ahead with treatment, and the quality of it varies a lot from one RM to the next.</p><p>Quisper.ai sits in on the conversation and helps the RM in the moment.</p><ul><li><strong>Live prompting:</strong> it listens to the whole counselling conversation and suggests what to say next: the question to ask, the concern to address, the information the patient still needs.</li><li><strong>Gamification for RMs:</strong> streaks and progress, so using the assistant becomes a daily habit rather than a chore.</li><li><strong>Multi-level admin panel:</strong> every stakeholder sees what the people reporting to them are doing, from individual RMs up to clinic leadership.</li></ul>',
     null,
     '{"Real-time AI","Conversation intelligence","Gamification","Multi-level admin"}',
     '{}'::jsonb,

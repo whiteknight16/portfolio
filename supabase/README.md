@@ -14,6 +14,10 @@ This directory contains the database setup for the portfolio + admin CMS.
 4. **Set the environment variables** from `.env.example` in `.env.local` (and
    in your hosting provider).
 
+For the live content, run `supabase/new-database.sql` **instead of**
+`setup.sql`. It has the same schema with the current profile, jobs and projects;
+`setup.sql` holds the older starter content.
+
 `setup.sql` is safe to re-run. It re-applies the schema, policies and storage
 buckets, and only inserts starter content into tables that are empty, so it
 never overwrites edits you made in the admin. It never touches `posts`,
@@ -41,6 +45,7 @@ Migrations are applied in order:
 5. `0005_blog_images_storage.sql` — Creates the public `blog-images` bucket and its policies
 6. `0006_personal_brand.sql` — Adds the personal-brand columns (`profile.handle/tagline/career_start_date/now/now_updated_at/highlights`, `posts.source_*/tldr`, `experiences.tags`, `projects.label`), the `subscribers` table with its policies, and limits `site_sections` to `projects`, `blog`, `newsletter`, `experience`
 7. `0007_ivf_assistant.sql` — Adds the IVF Assistant project (idempotent; safe to run twice) and un-features REC Mirzapur; paste it into the SQL editor on a project that already ran `setup.sql`
+8. `0008_client_work.sql` — Adds `projects.kind` (personal or client) and `projects.recording_url`, marks the known client projects, renames IVF Assistant to Quisper.ai, and adds `contact_messages.kind` (project or role). Idempotent
 
 ## Manual Setup Steps
 
