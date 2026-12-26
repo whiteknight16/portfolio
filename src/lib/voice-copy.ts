@@ -1,8 +1,7 @@
 /**
  * What the homepage says out loud: the questions a visitor can ask and
  * Harsh's answers. Edit the words here. (The opening line is the profile
- * headline from the admin.) After changing any of them, record them again:
- * `npm run voice`. Words without a recording are still shown, just not said.
+ * headline from the admin.)
  */
 
 export type VoiceAnswer = {

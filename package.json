@@ -7,8 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "node --test 'src/**/*.test.ts'",
-    "voice": "node --env-file=.env.local scripts/generate-voice.mjs"
+    "test": "node --test 'src/**/*.test.ts'"
   },
   "dependencies": {
     "@base-ui/react": "^1.6.0",
