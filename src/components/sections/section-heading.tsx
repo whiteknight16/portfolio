@@ -1,38 +1,25 @@
 import Link from "next/link";
 
-/**
- * Field notes section heading (mockup `.sec-h` + `.secnote`): a Fraunces
- * title over a 1.5px ink rule, an optional mono link on the right, and an
- * optional italic note underneath.
- */
-export function SectionHeading({
-  title,
-  href,
-  linkLabel,
-  note,
-}: {
+type SectionHeadingProps = {
   title: string;
+  /** Optional line under the title. */
+  note?: string;
   href?: string;
   linkLabel?: string;
-  note?: string;
-}) {
+};
+
+/** A section's title, with an optional line under it and a link beside it. */
+export function SectionHeading({ title, note, href, linkLabel }: SectionHeadingProps) {
   return (
-    <div>
-      <div className="flex items-baseline justify-between gap-4 border-b-[1.5px] border-foreground pb-2.5">
-        <h2 className="font-display text-[26px] leading-tight font-normal tracking-[-0.02em] text-foreground sm:text-[30px]">
-          {title}
-        </h2>
-        {href && linkLabel ? (
-          <Link
-            href={href}
-            className="shrink-0 font-mono text-xs text-muted-foreground transition-colors hover:text-foreground"
-          >
-            {linkLabel}
-          </Link>
-        ) : null}
+    <div className="mb-[clamp(28px,4vw,56px)] flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
+      <div>
+        <h2 className="type-section text-balance">{title}</h2>
+        {note ? <p className="type-body mt-3.5 max-w-[56ch] text-pretty text-muted-foreground">{note}</p> : null}
       </div>
-      {note ? (
-        <p className="mt-3 font-display text-[15px] text-muted-foreground italic">{note}</p>
+      {href && linkLabel ? (
+        <Link href={href} className="focus-ring rounded-sm text-[17px] font-semibold underline underline-offset-4">
+          {linkLabel}
+        </Link>
       ) : null}
     </div>
   );

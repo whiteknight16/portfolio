@@ -58,6 +58,7 @@ export default async function AdminMessagesPage() {
                   <div className="flex flex-col gap-0.5">
                     <div className="flex items-center gap-2">
                       <span className="font-medium text-foreground">{message.name}</span>
+                      {message.kind ? <Badge variant="secondary">{message.kind === "role" ? "Role" : "Project"}</Badge> : null}
                       {!message.is_read ? <Badge>Unread</Badge> : <Badge variant="outline">Read</Badge>}
                     </div>
                     <a

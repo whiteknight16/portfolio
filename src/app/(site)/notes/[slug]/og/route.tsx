@@ -1,7 +1,7 @@
 import { renderNoteOgCard } from "@/components/og/note-og-card";
 import { getPostBySlug, getProfile } from "@/lib/content";
 import { brand, siteUrl } from "@/lib/config";
-import { formatNoteDate, handleSlug } from "@/lib/format";
+import { formatNoteDate } from "@/lib/format";
 import { urlHost } from "@/lib/note-view";
 
 // Rendered per request from the live note row; unknown or draft slugs 404.
@@ -18,7 +18,6 @@ export async function GET(_request: Request, { params }: { params: Promise<{ slu
     title: post.title,
     date: formatNoteDate(post.published_at),
     name: profile?.full_name || brand.name,
-    handle: handleSlug(profile?.handle || brand.handle),
     host: urlHost(siteUrl) ?? siteUrl,
   });
 }

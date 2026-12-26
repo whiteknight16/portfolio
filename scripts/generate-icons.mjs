@@ -11,7 +11,7 @@ import { fileURLToPath } from "node:url";
 import { Resvg } from "@resvg/resvg-js";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
-const PAPER = "#f3eee4";
+const GROUND = "#1d1733";
 
 const source = readFileSync(join(root, "scripts/icon-source.svg"), "utf8");
 const mark = source.match(/<g id="mark">[\s\S]*?<\/g>/)?.[0];
@@ -25,13 +25,13 @@ const iconSvg =
     .trim() + "\n";
 
 /**
- * A full-bleed paper square with the mark scaled about the centre. For icons
+ * A full-bleed square with the mark scaled about the centre. For icons
  * the platform masks itself (iOS home screen, Android adaptive icons), so no
  * rounded corners, transparency or border.
  */
 const fullBleed = (scale) =>
   `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">` +
-  `<rect width="64" height="64" fill="${PAPER}"/>` +
+  `<rect width="64" height="64" fill="${GROUND}"/>` +
   `<g transform="translate(32 32) scale(${scale}) translate(-32 -32)">${mark}</g></svg>`;
 
 const png = (svg, size) => new Resvg(svg, { fitTo: { mode: "width", value: size } }).render().asPng();
@@ -71,6 +71,6 @@ write("src/app/favicon.ico", ico([16, 32, 48].map((size) => ({ size, data: png(s
 write("src/app/apple-icon.png", png(fullBleed(0.8), 180));
 write("public/icons/icon-192.png", png(source, 192));
 write("public/icons/icon-512.png", png(source, 512));
-// Maskable: everything inside the central 80% circle (radius 25.6 of 64); at
-// 0.72 the farthest point, the dot's edge, sits about 22 units from the centre.
+// Maskable: the mark must stay inside the central 80% circle (radius 25.6 of
+// 64); at 0.72 its farthest corner sits about 21 units from the centre.
 write("public/icons/icon-maskable-512.png", png(fullBleed(0.72), 512));

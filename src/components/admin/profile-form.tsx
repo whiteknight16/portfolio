@@ -16,7 +16,6 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { ImageUpload } from "@/components/admin/image-upload";
 import { SubmitButton } from "@/components/admin/submit-button";
 
 const initialState: ProfileFormState = {};
@@ -270,14 +269,6 @@ export function ProfileForm({ profile }: { profile: Profile | null }) {
           </CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col gap-4">
-          <div className="flex flex-col gap-1.5">
-            <Label>Avatar</Label>
-            <ImageUpload
-              name="avatar_url"
-              folder="avatar"
-              defaultValue={profile?.avatar_url}
-            />
-          </div>
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="resume_url">Resume URL</Label>
             <Input

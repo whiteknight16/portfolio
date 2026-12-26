@@ -17,6 +17,7 @@ import {
 import { urlHost } from "./note-view.ts";
 import { socialLinks } from "./socials.ts";
 import type { Experience, Profile, Project } from "./types.ts";
+import { splitProjects } from "./work-view.ts";
 
 const MAX_BUILT = 4;
 const MONTH_YEAR = "MMM yyyy";
@@ -62,7 +63,7 @@ export function buildQuickFacts(args: {
     [
       "Shipping AI since",
       start
-        ? [{ text: [format(parseISO(start), MONTH_YEAR), years && `${years} years`].filter(Boolean).join(" · ") }]
+        ? [{ text: [format(parseISO(start), MONTH_YEAR), years && `${years} years`].filter(Boolean).join(", ") }]
         : [],
     ],
     ["Currently", building ? [{ text: `Building ${building}` }] : []],
@@ -72,11 +73,7 @@ export function buildQuickFacts(args: {
     ],
     [
       "Writing",
-      [
-        noteCount > 0
-          ? { text: `${noteCount} ${noteCount === 1 ? "note" : "notes"}`, href: "/notes" }
-          : { text: "First note coming soon" },
-      ],
+      noteCount > 0 ? [{ text: `${noteCount} ${noteCount === 1 ? "note" : "notes"}`, href: "/notes" }] : [],
     ],
     ["Find me", socialLinks(profile?.socials).map(({ label, href }) => ({ text: label, href }))],
   ];
@@ -102,7 +99,8 @@ export function buildInBrief(args: {
   const socials = socialLinks(profile?.socials);
   const hasLinkedIn = socials.some((s) => s.key === "linkedin");
   const job = experiences.find((e) => e.is_current);
-  const built = projects.slice(0, MAX_BUILT).map((p) => p.title);
+  const { client, personal } = splitProjects(projects);
+  const titles = (list: Project[]) => naturalList(list.slice(0, MAX_BUILT).map((p) => p.title));
   const qas: QA[] = [];
 
   if (title) {
@@ -119,10 +117,16 @@ export function buildInBrief(args: {
     question: `What is ${handle}?`,
     answer: `${handle} is the online handle of ${name}, used on ${host}${socials.length ? ` and across ${name}'s social profiles` : ""}.`,
   });
-  if (built.length) {
+  if (projects.length) {
     qas.push({
       question: `What has ${name} built?`,
-      answer: `Personal projects include ${naturalList(built)}. See all projects at ${siteUrl}/projects.`,
+      answer: [
+        client.length && `For clients, ${name} has built ${titles(client)}.`,
+        personal.length && `Personal projects include ${titles(personal)}.`,
+        `See all projects at ${siteUrl}/projects.`,
+      ]
+        .filter(Boolean)
+        .join(" "),
     });
   }
   if (job) {
@@ -132,12 +136,15 @@ export function buildInBrief(args: {
     });
   }
   qas.push({
-    question: `Where does ${name} write?`,
-    answer:
-      noteCount > 0
-        ? `${name} writes notes at ${siteUrl}/notes (${noteCount} so far)${hasLinkedIn ? " and shares them on LinkedIn" : ""}. New notes can be received by email.`
-        : `${name}'s notes are starting soon at ${siteUrl}/notes; new notes can be received by email.`,
+    question: `Can I hire ${name}?`,
+    answer: `Yes. ${name} takes on contract projects for businesses and is open to engineering roles. Both start with a message at ${siteUrl}/#contact.`,
   });
+  if (noteCount > 0) {
+    qas.push({
+      question: `Where does ${name} write?`,
+      answer: `${name} writes notes at ${siteUrl}/notes (${noteCount} so far)${hasLinkedIn ? " and shares them on LinkedIn" : ""}. New notes can be received by email.`,
+    });
+  }
 
   return qas.map(({ question, answer }) => ({
     question: stripEmphasis(fillYears(question, years)),

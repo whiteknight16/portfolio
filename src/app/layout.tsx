@@ -1,27 +1,11 @@
 import type { Metadata, Viewport } from "next";
-import { Fraunces, Inter, IBM_Plex_Mono } from "next/font/google";
+import { Mona_Sans } from "next/font/google";
 import "./globals.css";
 import { brand, openGraphBase, rssAlternateTypes, siteUrl } from "@/lib/config";
-import { ThemeProvider } from "@/components/theme-provider";
 
-// UI text: neutral, highly legible workhorse.
-const inter = Inter({
-  variable: "--font-inter",
+const mona = Mona_Sans({
+  variable: "--font-mona",
   subsets: ["latin"],
-});
-
-// Mono: dates, labels, tags, metadata.
-const plexMono = IBM_Plex_Mono({
-  weight: ["400", "500"],
-  variable: "--font-plex-mono",
-  subsets: ["latin"],
-});
-
-// Display: warm serif for headings and note body (the "field notes" voice).
-const fraunces = Fraunces({
-  variable: "--font-fraunces",
-  subsets: ["latin"],
-  axes: ["opsz"],
 });
 
 // This root default is a real fallback: per-page `generateMetadata`
@@ -56,10 +40,8 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f3eee4" },
-    { media: "(prefers-color-scheme: dark)", color: "#1a1814" },
-  ],
+  themeColor: "#f5f4f9",
+  colorScheme: "light",
 };
 
 export default function RootLayout({
@@ -68,14 +50,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html
-      lang="en"
-      suppressHydrationWarning
-      className={`${inter.variable} ${plexMono.variable} ${fraunces.variable} h-full antialiased`}
-    >
-      <body className="min-h-full bg-background bg-ruled text-foreground">
-        <ThemeProvider>{children}</ThemeProvider>
-      </body>
+    <html lang="en" data-scroll-behavior="smooth" className={`${mona.variable} h-full antialiased`}>
+      <body className="min-h-full">{children}</body>
     </html>
   );
 }

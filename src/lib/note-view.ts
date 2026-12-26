@@ -3,13 +3,12 @@
  */
 
 import type { Metadata } from "next";
-import { brand, openGraphBase, rssAlternateTypes } from "./config.ts";
+import { brand, openGraphBase, rssAlternateTypes, sitePortrait } from "./config.ts";
 import { fillYears, formatExperienceYears, formatNoteDate, stripEmphasis } from "./format.ts";
 import type { Post, Profile } from "./types.ts";
 
 const MAX_TLDR = 3;
 const OG_TITLE_LONG = 70;
-const FALLBACK_AVATAR = "/profile.png";
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 /** The URL, trimmed, when it is an absolute http(s) URL; `null` otherwise (so `javascript:` never becomes a link). */
@@ -35,13 +34,13 @@ export function urlHost(url: string): string | null {
 
 export type SourceCardView = {
   url: string;
-  /** "Notes on · video", or just "Notes on" when the kind is `other`/unset. */
+  /** "Notes on a video", or just "Notes on" when the kind is `other`/unset. */
   label: string;
   /** The source title, falling back to the URL's host. */
   title: string;
   /** The host, shown under a real title; `null` when the title already is the host. */
   host: string | null;
-  action: "watch ↗" | "listen ↗" | "read ↗";
+  action: "Watch" | "Listen" | "Read";
 };
 
 /** The "Notes on" source card for a note, or `null` when it has no usable source URL. */
@@ -55,10 +54,10 @@ export function sourceCard(
   const title = post.source_title?.trim();
   return {
     url,
-    label: kind && kind !== "other" ? `Notes on · ${kind}` : "Notes on",
+    label: kind && kind !== "other" ? `Notes on ${kind === "article" ? "an" : "a"} ${kind}` : "Notes on",
     title: title || host || url,
     host: title ? host : null,
-    action: kind === "video" ? "watch ↗" : kind === "podcast" ? "listen ↗" : "read ↗",
+    action: kind === "video" ? "Watch" : kind === "podcast" ? "Listen" : "Read",
   };
 }
 
@@ -73,7 +72,7 @@ export function tldrLines(tldr: string[] | null | undefined): string[] {
 /** The fields a `NoteRow` renders: what a client component is sent instead of the whole row. */
 export type NoteRowData = Pick<
   Post,
-  "id" | "slug" | "title" | "excerpt" | "published_at" | "reading_minutes" | "source_title" | "tags"
+  "id" | "slug" | "title" | "excerpt" | "published_at" | "reading_minutes" | "tags"
 >;
 
 /** A note trimmed to `NoteRowData` (no body HTML). */
@@ -85,7 +84,6 @@ export function noteRowData(post: Post): NoteRowData {
     excerpt: post.excerpt,
     published_at: post.published_at,
     reading_minutes: post.reading_minutes,
-    source_title: post.source_title ?? null,
     tags: post.tags,
   };
 }
@@ -131,7 +129,7 @@ export function noteAuthor(profile: Profile | null, now: Date = new Date()): Not
     name: profile?.full_name || brand.name,
     handle: profile?.handle || brand.handle,
     title,
-    avatarUrl: profile?.avatar_url || FALLBACK_AVATAR,
+    avatarUrl: sitePortrait.src,
   };
 }
 

@@ -8,6 +8,9 @@ import { getSessionUser } from "@/lib/auth";
 import { pingIndexNowAfterSave } from "@/lib/indexnow-after";
 import { slugify } from "@/lib/format";
 import { sanitizeHtml } from "@/lib/sanitize";
+import { isMissingColumn } from "@/lib/supabase-errors";
+import { projectKind } from "@/lib/work-view";
+import type { ProjectInput } from "@/lib/validation";
 import type { EntityActionResult } from "@/components/admin/entity-table";
 
 export type ProjectFormState = { ok?: boolean; error?: string };
@@ -46,6 +49,24 @@ async function findAvailableSlug(
   }
 }
 
+const NEEDS_0008 =
+  "The database needs one update before it can store that. Run supabase/migrations/0008_client_work.sql in Supabase, then save again.";
+
+/**
+ * Runs `write` with the whole row. On a database without migration 0008 it
+ * retries without the new columns, unless that would lose what was chosen.
+ */
+async function writeProject<T extends Pick<ProjectInput, "kind" | "recording_url"> & { slug: string }>(
+  row: T,
+  write: (row: Omit<T, "kind" | "recording_url"> | T) => PromiseLike<{ error: { code?: string; message: string } | null }>,
+): Promise<string | null> {
+  const { error } = await write(row);
+  if (!isMissingColumn(error)) return error?.message ?? null;
+  const { kind, recording_url, ...older } = row;
+  if (recording_url || kind !== projectKind({ slug: row.slug })) return NEEDS_0008;
+  return (await write(older)).error?.message ?? null;
+}
+
 /** Parses and validates a project form submission, deriving the slug from
  * the title when the slug field was left blank. */
 function parseProjectForm(formData: FormData) {
@@ -57,6 +78,8 @@ function parseProjectForm(formData: FormData) {
     slug: rawSlug || slugify(rawTitle),
     summary: formData.get("summary"),
     label: formData.get("label"),
+    kind: formData.get("kind"),
+    recording_url: formData.get("recording_url"),
     content: formData.get("content"),
     cover_image_url: formData.get("cover_image_url"),
     tags: formData.get("tags"),
@@ -93,16 +116,16 @@ export async function createProjectAction(
     const supabase = await createServerSupabase();
     slug = await findAvailableSlug(supabase, desiredSlug);
 
-    const { error } = await supabase.from("projects").insert({
+    const row = {
       ...rest,
       slug,
       links: buildLinks(links),
       content: sanitizeHtml(content),
       status,
       published_at: status === "published" ? new Date().toISOString() : null,
-    });
-
-    if (error) return { error: error.message };
+    };
+    const error = await writeProject(row, (values) => supabase.from("projects").insert(values));
+    if (error) return { error };
   } catch {
     return { error: "Could not reach the database. Please try again." };
   }
@@ -150,19 +173,16 @@ export async function updateProjectAction(
         ? (existing?.published_at ?? new Date().toISOString())
         : (existing?.published_at ?? null);
 
-    const { error } = await supabase
-      .from("projects")
-      .update({
-        ...rest,
-        slug,
-        links: buildLinks(links),
-        content: sanitizeHtml(content),
-        status,
-        published_at: publishedAt,
-      })
-      .eq("id", id);
-
-    if (error) return { error: error.message };
+    const row = {
+      ...rest,
+      slug,
+      links: buildLinks(links),
+      content: sanitizeHtml(content),
+      status,
+      published_at: publishedAt,
+    };
+    const error = await writeProject(row, (values) => supabase.from("projects").update(values).eq("id", id));
+    if (error) return { error };
   } catch {
     return { error: "Could not reach the database. Please try again." };
   }

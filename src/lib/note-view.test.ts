@@ -44,17 +44,17 @@ test("sourceCard is null without a usable source URL", () => {
 });
 
 test("sourceCard picks the action text from the kind", () => {
-  assert.equal(sourceCard(src("https://youtube.com/x", "T", "video"))?.action, "watch ↗");
-  assert.equal(sourceCard(src("https://pod.example/x", "T", "podcast"))?.action, "listen ↗");
+  assert.equal(sourceCard(src("https://youtube.com/x", "T", "video"))?.action, "Watch");
+  assert.equal(sourceCard(src("https://pod.example/x", "T", "podcast"))?.action, "Listen");
   for (const kind of ["article", "paper", "course", "book", "other"] as const) {
-    assert.equal(sourceCard(src("https://example.com/x", "T", kind))?.action, "read ↗");
+    assert.equal(sourceCard(src("https://example.com/x", "T", kind))?.action, "Read");
   }
-  assert.equal(sourceCard(src("https://example.com/x", "T", null))?.action, "read ↗");
+  assert.equal(sourceCard(src("https://example.com/x", "T", null))?.action, "Read");
 });
 
 test("sourceCard labels 'Notes on' plus the kind, except for other/unset", () => {
-  assert.equal(sourceCard(src("https://youtube.com/x", "T", "video"))?.label, "Notes on · video");
-  assert.equal(sourceCard(src("https://example.com/x", "T", "paper"))?.label, "Notes on · paper");
+  assert.equal(sourceCard(src("https://youtube.com/x", "T", "video"))?.label, "Notes on a video");
+  assert.equal(sourceCard(src("https://example.com/x", "T", "paper"))?.label, "Notes on a paper");
   assert.equal(sourceCard(src("https://example.com/x", "T", "other"))?.label, "Notes on");
   assert.equal(sourceCard(src("https://example.com/x", "T", null))?.label, "Notes on");
 });
@@ -64,10 +64,10 @@ test("sourceCard shows the host under a real title, and falls back to the host a
     sourceCard(src("https://www.youtube.com/watch?v=VMj", "  The spelled-out intro  ", "video")),
     {
       url: "https://www.youtube.com/watch?v=VMj",
-      label: "Notes on · video",
+      label: "Notes on a video",
       title: "The spelled-out intro",
       host: "youtube.com",
-      action: "watch ↗",
+      action: "Watch",
     },
   );
   const untitled = sourceCard(src("https://www.youtube.com/watch?v=VMj", "   ", "video"));
@@ -131,7 +131,7 @@ test("noteAuthor reads the profile", () => {
     name: "Harsh Pandey",
     handle: "Knight Developer",
     title: "AI engineer & builder",
-    avatarUrl: "https://cdn.example/me.jpg",
+    avatarUrl: "/harsh-pandey.webp",
   });
 });
 
@@ -145,8 +145,8 @@ test("noteAuthor falls back to the brand without a profile, or with blank fields
   const fallback = {
     name: "Harsh Pandey",
     handle: "Knight Developer",
-    title: "AI engineer & builder",
-    avatarUrl: "/profile.png",
+    title: "AI product engineer",
+    avatarUrl: "/harsh-pandey.webp",
   };
   assert.deepEqual(noteAuthor(null), fallback);
   assert.deepEqual(
@@ -250,12 +250,8 @@ test("noteRowData keeps only what a note row renders (no body HTML)", () => {
     excerpt: "Following Karpathy's video line by line.",
     published_at: "2026-10-09T10:00:00Z",
     reading_minutes: 9,
-    source_title: "Karpathy",
     tags: ["neural nets", "micrograd"],
   });
-  const legacy = { ...post } as Partial<Post>;
-  delete legacy.source_title;
-  assert.equal(noteRowData(legacy as Post).source_title, null);
   assert.equal("content" in noteRowData(post), false);
 });
 

@@ -1,43 +1,19 @@
 "use client";
 
-import { useActionState, useEffect, useRef } from "react";
+import { useActionState } from "react";
 import { useFormStatus } from "react-dom";
 import { subscribeAction, type SubscribeFormState } from "@/app/(site)/subscribe/actions";
 import { cn } from "@/lib/utils";
 
 const initialState: SubscribeFormState = {};
 
-type Variant = "ink" | "card";
-
-const styles: Record<Variant, { input: string; button: string; note: string; status: string }> = {
-  // Dark ink panel (mockup `.sub`): dark input, highlighter-yellow button.
-  // Yellow focus rings: ~13:1 against the #1d1a16 panel (WCAG 1.4.11 needs 3:1).
-  ink: {
-    input:
-      "border-[#4a443c] bg-[#2a2620] text-[#f6f1e7] placeholder:text-[#a39a8c] focus-visible:outline-[#fde68a]",
-    button: "bg-[#fde68a] text-[#1d1a16] focus-visible:outline-[#fde68a]",
-    note: "text-[#a39a8c]",
-    status: "text-[#b9b0a2]",
-  },
-  // Card on paper (mockup `.endsub`): paper input, solid ink button.
-  card: {
-    input: "border-rule bg-background text-foreground placeholder:text-faint",
-    button: "bg-foreground text-background",
-    note: "text-faint",
-    status: "text-muted-foreground",
-  },
-};
-
-function SubscribeButton({ className }: { className: string }) {
+function SubscribeButton() {
   const { pending } = useFormStatus();
   return (
     <button
       type="submit"
       disabled={pending}
-      className={cn(
-        "rounded-[3px] px-4 font-mono text-[12.5px] font-semibold transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-60",
-        className,
-      )}
+      className="focus-ring cursor-pointer rounded-xl bg-voice px-6 py-3.5 font-semibold text-ink transition-[scale,opacity] duration-150 hover:opacity-90 focus-visible:outline-ground active:scale-[0.97] disabled:opacity-60"
     >
       {pending ? "Subscribing…" : "Subscribe"}
     </button>
@@ -45,62 +21,57 @@ function SubscribeButton({ className }: { className: string }) {
 }
 
 /**
- * Email subscribe form bound to `subscribeAction`. Works without JS (plain
- * form POST via the server action). Includes the same off-screen honeypot as
- * the contact form.
+ * The email sign-up panel, bound to `subscribeAction` (works without
+ * JavaScript). Carries the page's `#subscribe` anchor, so use one per page.
  */
-export function SubscribeForm({ variant, source }: { variant: Variant; source: string }) {
+export function SubscribePanel({ title, source, className }: { title: string; source: string; className?: string }) {
   const [state, formAction] = useActionState(subscribeAction, initialState);
-  const formRef = useRef<HTMLFormElement>(null);
-  const s = styles[variant];
-
-  useEffect(() => {
-    if (state.ok) formRef.current?.reset();
-  }, [state.ok]);
 
   return (
-    <form ref={formRef} action={formAction} className="relative">
-      <div className="flex gap-2">
-        <input
-          type="email"
-          name="email"
-          required
-          autoComplete="email"
-          placeholder="you@email.com"
-          aria-label="Email address"
-          className={cn(
-            "min-w-0 flex-1 rounded-[3px] border px-3 py-2.5 font-sans text-sm focus-visible:outline-2 focus-visible:outline-offset-2",
-            s.input,
-          )}
-        />
-        <SubscribeButton className={s.button} />
+    <section
+      id="subscribe"
+      aria-labelledby="subscribe-title"
+      className={cn(
+        "scroll-mt-24 grid gap-x-12 gap-y-6 rounded-panel bg-ink p-[clamp(26px,3.4vw,48px)] text-ground lg:grid-cols-2 lg:items-center",
+        className,
+      )}
+    >
+      <div>
+        <h2 id="subscribe-title" className="text-[clamp(26px,2.5vw,38px)] leading-[1.1] font-semibold tracking-[-0.028em]">
+          {title}
+        </h2>
+        <p className="mt-2.5 text-[17px]">One email when I publish something new. Nothing else.</p>
       </div>
 
-      <input type="hidden" name="source" value={source} />
-
-      {/* Honeypot spam trap — mirrors subscribeSchema's `honeypot` field; see ContactForm. */}
-      <div
-        aria-hidden="true"
-        tabIndex={-1}
-        className="pointer-events-none absolute left-0 top-0 -z-10 h-px w-px overflow-hidden opacity-0"
-      >
-        <input type="text" name="honeypot" tabIndex={-1} autoComplete="off" defaultValue="" />
-      </div>
-
-      {state.error ? (
-        <p role="alert" className="mt-2 text-sm text-destructive">
-          {state.error}
-        </p>
-      ) : null}
-      {state.ok ? (
-        <p role="status" className={cn("mt-2 text-sm", s.status)}>
-          You&apos;re in. You&apos;ll get the next note by email.
-        </p>
-      ) : null}
-
-      <small className={cn("mt-2 block font-mono text-[11px]", s.note)}>
-        No spam. Unsubscribe any time.
-      </small>
-    </form>
+      <form action={formAction} className="relative">
+        <div className="flex flex-col gap-2.5 sm:flex-row">
+          <input
+            type="email"
+            name="email"
+            required
+            autoComplete="email"
+            placeholder="you@example.com"
+            aria-label="Your email"
+            className="min-w-0 flex-1 rounded-xl bg-ground px-4 py-3 text-lg text-ink placeholder:text-faint focus:outline-3 focus:outline-voice"
+          />
+          <SubscribeButton />
+        </div>
+        <input type="hidden" name="source" value={source} />
+        {/* Honeypot, same as the contact form's. */}
+        <div aria-hidden="true" className="pointer-events-none absolute top-0 left-0 -z-10 size-px overflow-hidden opacity-0">
+          <input type="text" name="honeypot" tabIndex={-1} autoComplete="off" defaultValue="" />
+        </div>
+        {state.error ? (
+          <p role="alert" className="mt-3 font-medium text-[#ffb4a8]">
+            {state.error}
+          </p>
+        ) : null}
+        {state.ok ? (
+          <p role="status" className="mt-3 font-medium">
+            You&apos;re in. The next note will come by email.
+          </p>
+        ) : null}
+      </form>
+    </section>
   );
 }

@@ -11,13 +11,7 @@ type TagFilterProps = {
   className?: string;
 };
 
-/**
- * Toggle-chip tag filter with a leading "All" option, styled as the mockup's
- * `.topics` row: mono chips on card, the active one solid ink. Controlled:
- * the caller owns `value`/`onChange`, so it can be backed by local state (as
- * on the notes and projects lists) or URL search params without this
- * component knowing the difference.
- */
+/** Tag filter with a leading "All" option. The caller owns `value`/`onChange`. */
 export function TagFilter({ tags, value, onChange, className }: TagFilterProps) {
   return (
     <div
@@ -48,10 +42,8 @@ function Chip({
       aria-pressed={active}
       onClick={onClick}
       className={cn(
-        "rounded-[3px] border px-2.5 py-1 font-mono text-[11.5px] leading-normal transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
-        active
-          ? "border-foreground bg-foreground text-background"
-          : "border-rule bg-card text-muted-foreground hover:border-foreground/40 hover:text-foreground",
+        "focus-ring cursor-pointer rounded-xl px-4 py-2.5 font-medium transition-colors",
+        active ? "bg-ink text-ground" : "bg-card hover:bg-tint",
       )}
     >
       {label}

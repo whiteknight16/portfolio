@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef } from "react";
+import { useState } from "react";
 import { EditorContent, useEditor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import Link from "@tiptap/extension-link";
@@ -45,7 +45,9 @@ export function RichTextEditor({
   placeholder = "Write your post…",
   bucket = "media",
 }: RichTextEditorProps) {
-  const inputRef = useRef<HTMLInputElement>(null);
+  // State, not a ref: React rewrites an uncontrolled hidden input when the form
+  // re-renders (after a refused save, say), which would submit a blank body.
+  const [html, setHtml] = useState(defaultValue ?? "");
 
   const editor = useEditor({
     immediatelyRender: false,
@@ -87,22 +89,13 @@ export function RichTextEditor({
         ),
       },
     },
-    onCreate: ({ editor }) => {
-      if (inputRef.current) inputRef.current.value = editor.getHTML();
-    },
-    onUpdate: ({ editor }) => {
-      if (inputRef.current) inputRef.current.value = editor.getHTML();
-    },
+    onCreate: ({ editor }) => setHtml(editor.getHTML()),
+    onUpdate: ({ editor }) => setHtml(editor.getHTML()),
   });
 
   return (
     <div className="flex flex-col">
-      <input
-        ref={inputRef}
-        type="hidden"
-        name={name}
-        defaultValue={defaultValue ?? ""}
-      />
+      <input type="hidden" name={name} value={html} />
       <EditorToolbar editor={editor} bucket={bucket} />
       <EditorContent editor={editor} />
     </div>

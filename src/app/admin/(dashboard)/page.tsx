@@ -111,7 +111,7 @@ export default async function AdminDashboardPage() {
         {stats.map(({ label, value, icon: Icon }) => (
           <Card key={label}>
             <CardHeader>
-              <CardDescription className="flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.1em]">
+              <CardDescription className="flex items-center gap-1.5 text-sm">
                 <Icon className="size-4" />
                 {label}
               </CardDescription>

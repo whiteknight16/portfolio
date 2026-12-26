@@ -9,11 +9,11 @@ const nextConfig: NextConfig = {
   images: {
     remotePatterns: storagePattern ? [storagePattern] : [],
   },
-  // The OG cards read their fonts from disk via process.cwd(); make sure those
+  // The OG cards read their fonts and photo from disk via process.cwd(); make sure those
   // files are traced into the deployed serverless functions.
   outputFileTracingIncludes: {
-    "/notes/\\[slug\\]/og": ["./src/assets/fonts/**/*"],
-    "/opengraph-image": ["./src/assets/fonts/**/*"],
+    "/notes/\\[slug\\]/og": ["./src/assets/**/*"],
+    "/opengraph-image": ["./src/assets/**/*"],
   },
   // The blog was renamed to Notes; keep old shared links working (308).
   async redirects() {

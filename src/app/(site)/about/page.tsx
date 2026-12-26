@@ -1,27 +1,27 @@
 import type { Metadata } from "next";
+import Image from "next/image";
+import { format, parseISO } from "date-fns";
 import { Container } from "@/components/public/container";
-import { ContentImage } from "@/components/public/content-image";
 import { Emphasis } from "@/components/public/emphasis";
-import { Reveal } from "@/components/public/reveal";
 import { SocialLinks } from "@/components/public/social-icons";
 import { Achievements } from "@/components/sections/achievements";
 import { Contact } from "@/components/sections/contact";
 import { EducationSection } from "@/components/sections/education";
-import { InBrief } from "@/components/sections/in-brief";
+import { NowCard } from "@/components/sections/now-card";
+import { ProofStrip } from "@/components/sections/proof-strip";
 import { QuickFacts } from "@/components/sections/quick-facts";
+import { ShortAnswers } from "@/components/sections/short-answers";
 import { Skills } from "@/components/sections/skills";
 import { Work } from "@/components/sections/work";
 import { JsonLd } from "@/components/seo/json-ld";
-import { getExperiences, getProfile, getPublishedPosts, getPublishedProjects } from "@/lib/content";
-import { brand, rssAlternateTypes, defaultOgImages, openGraphBase, siteUrl } from "@/lib/config";
+import { getExperiences, getNotesVisible, getProfile, getPublishedPosts, getPublishedProjects } from "@/lib/content";
+import { brand, rssAlternateTypes, defaultOgImages, openGraphBase, sitePhoto, siteUrl } from "@/lib/config";
 import { buildInBrief, buildQuickFacts } from "@/lib/facts";
 import { fillYears, firstSentence, formatExperienceYears } from "@/lib/format";
 import { buildBreadcrumbJsonLd, buildFaqPageJsonLd, buildProfilePageJsonLd } from "@/lib/seo";
 
 // Reads the profile and every About block straight from the database per request.
 export const dynamic = "force-dynamic";
-
-const FALLBACK_PHOTO = "/profile.png";
 
 export async function generateMetadata(): Promise<Metadata> {
   const profile = await getProfile();
@@ -40,11 +40,12 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function AboutPage() {
-  const [profile, experiences, projects, posts] = await Promise.all([
+  const [profile, experiences, projects, posts, showNotes] = await Promise.all([
     getProfile(),
     getExperiences(),
     getPublishedProjects(),
     getPublishedPosts(),
+    getNotesVisible(),
   ]);
 
   const name = profile?.full_name || brand.name;
@@ -52,10 +53,10 @@ export default async function AboutPage() {
   const years = formatExperienceYears(profile?.career_start_date ?? null);
   const bio = fillYears(profile?.bio ?? "", years).trim();
   const paragraphs = bio ? bio.split(/\n{2,}/).map((p) => p.trim()).filter(Boolean) : [];
-  const place = profile?.location?.trim() || null;
-  const photo = profile?.avatar_url || FALLBACK_PHOTO;
+  const tagline = fillYears(profile?.tagline ?? "", years).trim();
+  const nowStamp = profile?.now_updated_at ?? null;
   const resume = profile?.resume_url?.trim() || null;
-  const noteCount = posts.length;
+  const noteCount = showNotes ? posts.length : 0;
   const facts = buildQuickFacts({ profile, projects, noteCount });
   const inBrief = buildInBrief({ siteUrl, profile, projects, experiences, noteCount });
 
@@ -65,41 +66,18 @@ export default async function AboutPage() {
       <JsonLd data={buildBreadcrumbJsonLd(siteUrl, [{ name: "About", path: "/about" }])} />
       {inBrief.length > 0 ? <JsonLd data={buildFaqPageJsonLd(inBrief)} /> : null}
 
-      <Container as="header" className="pt-12 sm:pt-16">
-        <Reveal className="grid items-start gap-9 border-b-[1.5px] border-foreground pb-9 lg:grid-cols-[250px_1fr] lg:gap-12 xl:grid-cols-[280px_1fr] xl:gap-16">
-          <figure className="relative mx-auto w-62.5 max-w-[80%] rotate-[-2deg] border border-rule bg-card p-2.5 pb-8.5 shadow-[4px_6px_0_color-mix(in_oklab,var(--foreground)_85%,transparent)] lg:mx-0 xl:w-70">
-            <span
-              aria-hidden
-              className="absolute -top-3 left-1/2 h-6 w-22.5 -translate-x-1/2 rotate-3 bg-[#fde68a]/75 dark:bg-[#fde68a]/45"
-            />
-            <ContentImage
-              src={photo}
-              alt={`Photo of ${name}`}
-              width={260}
-              height={300}
-              sizes="(min-width: 1280px) 260px, 230px"
-              preload
-              className="block h-65 w-full bg-muted object-cover xl:h-73"
-            />
-            {place ? (
-              <figcaption className="absolute right-3.5 bottom-2.25 font-display text-sm text-muted-foreground italic">
-                {place.split(",")[0]?.trim()}
-              </figcaption>
-            ) : null}
-          </figure>
-
+      <Container className="pt-[clamp(28px,4vw,56px)]">
+        <div className="grid items-start gap-x-[clamp(28px,5vw,90px)] gap-y-8 md:grid-cols-[minmax(0,1fr)_clamp(320px,42vw,640px)]">
           <div>
-            <p className="font-mono text-[11px] font-medium tracking-[0.12em] text-brand uppercase">
-              About
-            </p>
-            <h1 className="mt-3 font-display text-[44px] leading-none font-normal tracking-[-0.03em] text-foreground sm:text-[56px]">
-              {name}
-            </h1>
-            {handle ? (
-              <p className="mt-3 font-mono text-xs text-faint">known online as {handle}</p>
+            <h1 className="type-page text-balance">{name}</h1>
+            <p className="mt-4 text-[clamp(18px,1.6vw,23px)] text-muted-foreground">Known online as {handle}</p>
+            {tagline ? (
+              <p className="mt-7 text-[clamp(20px,1.8vw,27px)] leading-[1.35] font-medium tracking-[-0.012em] text-pretty">
+                <Emphasis text={tagline} />
+              </p>
             ) : null}
             {paragraphs.length > 0 ? (
-              <div className="mt-5 max-w-[68ch] space-y-4 font-display text-[19px] leading-[1.55] font-light text-pretty text-foreground">
+              <div className="type-body mt-6 max-w-[64ch] space-y-4 text-pretty">
                 {paragraphs.map((p, i) => (
                   <p key={i}>
                     <Emphasis text={p} />
@@ -107,36 +85,44 @@ export default async function AboutPage() {
                 ))}
               </div>
             ) : null}
-            <SocialLinks socials={profile?.socials ?? null} className="mt-5.5 gap-4.5" iconClassName="size-4.5" />
+            <div className="mt-7 flex flex-wrap items-center gap-x-7 gap-y-4">
+              {resume ? (
+                <a
+                  href={resume}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="focus-ring rounded-xl bg-ink px-5 py-3 font-semibold text-ground transition-opacity hover:opacity-90"
+                >
+                  Résumé (PDF)
+                </a>
+              ) : null}
+              <SocialLinks socials={profile?.socials ?? null} className="gap-5" iconClassName="size-6" />
+            </div>
+            <NowCard profile={profile} updated={nowStamp ? format(parseISO(nowStamp), "MMMM yyyy") : null} />
           </div>
-        </Reveal>
+          <Image
+            src={sitePhoto.src}
+            alt={sitePhoto.alt}
+            width={sitePhoto.width}
+            height={sitePhoto.height}
+            preload
+            sizes="(min-width: 768px) 42vw, 92vw"
+            className="w-full rounded-panel bg-tint max-md:-order-1"
+          />
+        </div>
       </Container>
 
+      <ProofStrip profile={profile} />
+      <Work experiences={experiences} variant="full" id="work" />
+      <ShortAnswers qas={inBrief} />
       <QuickFacts facts={facts} />
-      <InBrief qas={inBrief} />
-      <Work experiences={experiences} variant="full" />
       <Skills />
       {/* Side by side from lg; either one alone takes the full width. */}
-      <Container className="grid grid-cols-1 lg:grid-cols-2 lg:gap-x-12 xl:gap-x-16 lg:[&>*:only-child]:col-span-2">
+      <Container className="grid grid-cols-1 lg:grid-cols-2 lg:gap-x-[clamp(48px,6vw,100px)] lg:[&>*:only-child]:col-span-2">
         <Achievements />
         <EducationSection />
       </Container>
-      <Contact profile={profile} />
-
-      {resume ? (
-        <Container className="mt-10">
-          <p>
-            <a
-              href={resume}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="font-mono text-xs text-muted-foreground underline decoration-rule underline-offset-4 transition-colors hover:text-foreground hover:decoration-foreground"
-            >
-              Résumé (PDF)
-            </a>
-          </p>
-        </Container>
-      ) : null}
+      <Contact email={profile?.email || null} />
     </>
   );
 }

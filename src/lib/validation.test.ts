@@ -121,23 +121,9 @@ test("profileSchema rejects an invalid resume_url", () => {
   assert.equal(result.success, false);
 });
 
-test("profileSchema accepts a root-relative avatar_url (the seeded /profile.png)", () => {
-  const result = profileSchema.safeParse({
-    full_name: "Ada Lovelace",
-    avatar_url: "/profile.png",
-  });
-  assert.equal(result.success, true);
-  assert.equal(result.data?.avatar_url, "/profile.png");
-});
-
-test("profileSchema accepts an uploaded https avatar_url and rejects junk", () => {
-  const ok = profileSchema.safeParse({
-    full_name: "Ada Lovelace",
-    avatar_url: "https://abc.supabase.co/storage/v1/object/public/media/avatar/x.png",
-  });
-  assert.equal(ok.success, true);
-  const bad = profileSchema.safeParse({ full_name: "Ada Lovelace", avatar_url: "javascript:alert(1)" });
-  assert.equal(bad.success, false);
+test("profileSchema ignores avatar_url, so saving the profile never touches the stored one", () => {
+  const result = profileSchema.parse({ full_name: "Ada Lovelace", avatar_url: "/profile.png" });
+  assert.equal("avatar_url" in result, false);
 });
 
 test("subscribeSchema trims and lowercases the email", () => {
@@ -219,4 +205,31 @@ test("subscribeSchema stores null for a source that isn't a root-relative path",
     assert.equal(r.data?.source, null, source);
   }
   assert.equal(subscribeSchema.parse({ email: "a@b.co" }).source, null);
+});
+
+test("contactSchema keeps project/role and treats anything else as a project", () => {
+  const base = { name: "Ada", email: "ada@example.com", message: "hi" };
+  assert.equal(contactSchema.parse({ ...base, kind: "role" }).kind, "role");
+  for (const kind of [undefined, "", "junk"]) assert.equal(contactSchema.parse({ ...base, kind }).kind, "project");
+});
+
+test("projectSchema: kind defaults to personal; recording_url must be http(s)", () => {
+  const base = { title: "T", slug: "t" };
+  const parsed = projectSchema.parse({ ...base, kind: null, recording_url: "" });
+  assert.equal(parsed.kind, "personal");
+  assert.equal(parsed.recording_url, null);
+  assert.equal(projectSchema.parse({ ...base, kind: "client" }).kind, "client");
+  assert.equal(projectSchema.parse({ ...base, recording_url: "https://cdn.example/a.mp4" }).recording_url, "https://cdn.example/a.mp4");
+  for (const url of ["javascript:alert(1)", "https://www.youtube.com/watch?v=x", "https://youtu.be/x", "https://www.loom.com/share/x"]) {
+    assert.equal(projectSchema.safeParse({ ...base, recording_url: url }).success, false, url);
+  }
+});
+
+test("projectSchema: cover and recording may be files in public/", () => {
+  const files = { cover_image_url: "/work/app.webp", recording_url: "/work/app.mp4" };
+  const parsed = projectSchema.parse({ title: "T", slug: "t", ...files });
+  assert.equal(parsed.cover_image_url, files.cover_image_url);
+  assert.equal(parsed.recording_url, files.recording_url);
+  assert.equal(projectSchema.safeParse({ title: "T", slug: "t", cover_image_url: "//evil.example/a.png" }).success, false);
+  assert.equal(projectSchema.safeParse({ title: "T", slug: "t", recording_url: "//evil.example/a.mp4" }).success, false);
 });

@@ -6,11 +6,22 @@
 export const brand = {
   name: "Harsh Pandey",
   handle: "Knight Developer",
-  headline: "AI engineer & builder",
+  headline: "AI product engineer",
   subline:
-    "I build AI that does the actual work: not chatbots, but interviewers and tutors that run live, on voice and video.",
+    "I build AI that talks to people and does the whole job: tutors that teach, interviewers that interview.",
   email: "harshp6421@gmail.com",
 } as const;
+
+/** The main photo: Harsh explaining something to another person, so it always shows both of them. */
+export const sitePhoto = {
+  src: "/harsh-pandey-explaining.webp",
+  width: 1600,
+  height: 1229,
+  alt: "Harsh Pandey, laptop in hand, explaining something to a person at an event",
+} as const;
+
+/** Harsh's face alone, for small author pictures and structured data. */
+export const sitePortrait = { src: "/harsh-pandey.webp" } as const;
 
 // Public site origin — used for `metadataBase`, absolute OG image URLs, and
 // the sitemap/robots file conventions. Prefers the env var; falls back to the

@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { getPublishedPosts, getPublishedProjects } from "@/lib/content";
+import { getNotesVisible, getPublishedPosts, getPublishedProjects } from "@/lib/content";
 import { siteUrl } from "@/lib/config";
 
 /**
@@ -9,15 +9,16 @@ import { siteUrl } from "@/lib/config";
  * yields a sitemap with just the static routes instead of a crash.
  */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [projects, posts] = await Promise.all([
+  const [projects, posts, showNotes] = await Promise.all([
     getPublishedProjects(),
     getPublishedPosts(),
+    getNotesVisible(),
   ]);
 
   const staticRoutes: MetadataRoute.Sitemap = [
     { url: siteUrl, changeFrequency: "monthly", priority: 1 },
     { url: `${siteUrl}/about`, changeFrequency: "monthly", priority: 0.8 },
-    { url: `${siteUrl}/notes`, changeFrequency: "weekly", priority: 0.8 },
+    ...(showNotes ? [{ url: `${siteUrl}/notes`, changeFrequency: "weekly" as const, priority: 0.8 }] : []),
     { url: `${siteUrl}/projects`, changeFrequency: "weekly", priority: 0.8 },
   ];
 

@@ -1,18 +1,19 @@
 import type { Metadata } from "next";
 import { getProfile, getPublishedProjects } from "@/lib/content";
 import { Container } from "@/components/public/container";
-import { Reveal } from "@/components/public/reveal";
+import { PageIntro } from "@/components/public/page-intro";
 import { ProjectsGrid } from "@/components/public/projects-grid";
 import { JsonLd } from "@/components/seo/json-ld";
 import { brand, rssAlternateTypes, defaultOgImages, openGraphBase, siteUrl } from "@/lib/config";
 import { projectCardData } from "@/lib/profile-view";
 import { buildBreadcrumbJsonLd } from "@/lib/seo";
+import { splitProjects } from "@/lib/work-view";
 
 // Reads published projects straight from the database on every request —
 // there's nothing here worth prerendering or caching.
 export const dynamic = "force-dynamic";
 
-const SUB = "My own projects, built outside of work.";
+const SUB = "Work for clients, and things I built on my own time.";
 
 export async function generateMetadata(): Promise<Metadata> {
   const profile = await getProfile();
@@ -28,34 +29,19 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function ProjectsPage() {
-  const projects = await getPublishedProjects();
+  const { client, personal } = splitProjects(await getPublishedProjects());
 
   return (
-    <Container className="pt-12 pb-4 sm:pt-16">
+    <>
       <JsonLd data={buildBreadcrumbJsonLd(siteUrl, [{ name: "Projects", path: "/projects" }])} />
-      <Reveal>
-        <header className="border-b-[1.5px] border-foreground pb-6">
-          <p className="font-mono text-[11px] font-medium tracking-[0.12em] text-brand uppercase">
-            Projects
-          </p>
-          <h1 className="mt-3 font-display text-[44px] leading-none font-normal tracking-[-0.03em] text-foreground sm:text-[56px]">
-            Things I&apos;ve built
-          </h1>
-          <p className="mt-4 max-w-xl font-display text-lg leading-normal font-light text-muted-foreground sm:text-xl">
-            {SUB}
-          </p>
-        </header>
-      </Reveal>
-
-      <div className="mt-6">
-        {projects.length === 0 ? (
-          <p className="py-16 text-center text-sm text-muted-foreground">
-            No projects published yet. Check back soon.
-          </p>
-        ) : (
-          <ProjectsGrid projects={projects.map(projectCardData)} />
-        )}
-      </div>
-    </Container>
+      <PageIntro title="Projects" text={SUB} />
+      <Container>
+        <ProjectsGrid title="Built for clients" projects={client.map(projectCardData)} />
+        <ProjectsGrid title="Built on my own time" projects={personal.map(projectCardData)} />
+        {client.length + personal.length === 0 ? (
+          <p className="type-body mt-12">No projects are published yet.</p>
+        ) : null}
+      </Container>
+    </>
   );
 }

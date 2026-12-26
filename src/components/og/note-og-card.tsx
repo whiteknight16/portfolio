@@ -1,35 +1,21 @@
 import { ImageResponse } from "next/og";
+import { OG, OG_SIZE, OgWave } from "@/components/og/og-parts";
+import { waveSeed } from "@/components/voice/still-wave";
 import { ogTitleSize } from "@/lib/note-view";
-import { loadOgFonts } from "@/lib/og-fonts";
-
-export const WIDTH = 1200;
-export const HEIGHT = 630;
-export const PAPER = "#f3eee4";
-export const RULE_LINE = "#e6dfd0";
-export const INK = "#1d1a16";
-export const MUTED = "#5d564c";
-export const ACCENT = "#b53c0b";
-export const RULED_LINES = Array.from({ length: Math.ceil(HEIGHT / 30) }, (_, i) => i * 30);
+import { loadOgFonts, loadOgPhoto } from "@/lib/og-fonts";
 
 export type NoteOgValues = {
   title: string;
-  /** Publish date as "Oct 9, 2026", or `null` to show just "NOTE". */
+  /** Publish date as "Oct 9, 2026", or `null` to leave it out. */
   date: string | null;
   name: string;
-  /** Handle slug without the "@" ("knightdeveloper"). */
-  handle: string;
-  /** Site host shown bottom right ("knightdeveloper.com"). */
+  /** Site host ("knightdeveloper.com"). */
   host: string;
 };
 
-/**
- * A note's 1200×630 Open Graph card in the Field notes style: ruled paper,
- * an accent bar down the left edge, a mono "NOTE · date" kicker, the title
- * in Fraunces (clamped to three lines) and a name / site footer.
- */
-export async function renderNoteOgCard({ title, date, name, handle, host }: NoteOgValues) {
-  const kicker = (date ? `Note · ${date}` : "Note").toUpperCase();
-  const fontSize = ogTitleSize(title);
+/** A note's share image: its title (at most three lines), its own sound wave, and who wrote it. */
+export async function renderNoteOgCard({ title, date, name, host }: NoteOgValues) {
+  const [fonts, photo] = await Promise.all([loadOgFonts(), loadOgPhoto("face")]);
 
   return new ImageResponse(
     (
@@ -38,66 +24,39 @@ export async function renderNoteOgCard({ title, date, name, handle, host }: Note
           width: "100%",
           height: "100%",
           display: "flex",
-          position: "relative",
-          background: PAPER,
-          color: INK,
-          fontFamily: "Fraunces",
+          flexDirection: "column",
+          justifyContent: "space-between",
+          padding: "68px 72px 60px",
+          background: OG.ground,
+          color: OG.ink,
+          fontFamily: "Mona Sans",
         }}
       >
-        {RULED_LINES.map((top) => (
-          <div
-            key={top}
-            style={{ position: "absolute", left: 0, right: 0, top, height: 1, background: RULE_LINE }}
-          />
-        ))}
-        <div style={{ position: "absolute", left: 0, top: 0, bottom: 0, width: 6, background: ACCENT }} />
-
         <div
           style={{
-            display: "flex",
-            flexDirection: "column",
-            justifyContent: "space-between",
-            width: "100%",
-            height: "100%",
-            padding: "76px 84px 58px 90px",
+            display: "block",
+            fontSize: ogTitleSize(title) + 12,
+            fontWeight: 600,
+            lineHeight: 1.06,
+            letterSpacing: "-0.035em",
+            lineClamp: 3,
           }}
         >
-          <div style={{ display: "flex", flexDirection: "column" }}>
-            <div style={{ fontFamily: "IBM Plex Mono", fontSize: 22, letterSpacing: 3, color: ACCENT }}>
-              {kicker}
-            </div>
-            <div
-              style={{
-                display: "block",
-                marginTop: 30,
-                fontSize,
-                lineHeight: 1.08,
-                letterSpacing: fontSize === 64 ? -1.6 : -1.2,
-                lineClamp: 3,
-              }}
-            >
-              {title}
-            </div>
+          {title}
+        </div>
+        <OgWave width={1056} height={130} seed={waveSeed(title)} />
+        <div style={{ display: "flex", alignItems: "center", fontSize: 28 }}>
+          <div style={{ display: "flex", width: 80, height: 80, marginRight: 22, borderRadius: 16, overflow: "hidden", background: OG.tint }}>
+            {/* eslint-disable-next-line @next/next/no-img-element -- Satori renders plain <img>. */}
+            <img src={photo} alt="" width={80} height={80} />
           </div>
-
-          <div
-            style={{
-              display: "flex",
-              justifyContent: "space-between",
-              alignItems: "center",
-              borderTop: `2px solid ${INK}`,
-              paddingTop: 22,
-              fontFamily: "IBM Plex Mono",
-              fontSize: 22,
-              color: MUTED,
-            }}
-          >
-            <div>{`${name} · @${handle}`}</div>
-            <div>{host}</div>
+          <div style={{ display: "flex", flexDirection: "column" }}>
+            <div style={{ fontWeight: 600 }}>{name}</div>
+            <div style={{ color: OG.muted }}>{date ? `${host}, ${date}` : host}</div>
           </div>
         </div>
       </div>
     ),
-    { width: WIDTH, height: HEIGHT, fonts: await loadOgFonts() },
+    { ...OG_SIZE, fonts },
   );
 }

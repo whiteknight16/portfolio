@@ -15,6 +15,8 @@ import {
 import { htmlToMarkdown } from "./html-text.ts";
 import { noteUpdatedDate, safeHttpUrl, sourceCard, tldrLines } from "./note-view.ts";
 import type { Experience, Post, Profile, Project } from "./types.ts";
+import { sitePortrait } from "./config.ts";
+import { projectKind } from "./work-view.ts";
 
 const DEFAULT_HANDLE = "Knight Developer";
 const SOCIAL_ORDER = ["linkedin", "github", "youtube", "instagram", "twitter", "website"] as const;
@@ -50,8 +52,8 @@ export function buildPersonJsonLd(args: {
   if (profile) {
     if (profile.title) ld.jobTitle = clean(profile.title, years);
     if (profile.headline) ld.description = clean(profile.headline, years);
-    if (profile.avatar_url) ld.image = absolute(siteUrl, profile.avatar_url);
   }
+  ld.image = absolute(siteUrl, sitePortrait.src);
   ld.sameAs = socialUrls(profile);
   ld.knowsAbout = skills;
   if (currentCompany) ld.worksFor = { "@type": "Organization", name: currentCompany };
@@ -121,7 +123,7 @@ export function buildBreadcrumbJsonLd(
   };
 }
 
-/** A personal project as a web `SoftwareApplication` made by the site's Person. */
+/** A project as a web `SoftwareApplication`: made by the site's Person, or contributed to when it is client work. */
 export function buildProjectJsonLd(args: {
   siteUrl: string;
   project: Project;
@@ -138,8 +140,12 @@ export function buildProjectJsonLd(args: {
   ld.url = `${siteUrl}/projects/${project.slug}`;
   ld.applicationCategory = "WebApplication";
   ld.operatingSystem = "Web";
-  ld.author = person;
-  ld.creator = person;
+  if (projectKind(project) === "client") {
+    ld.contributor = person;
+  } else {
+    ld.author = person;
+    ld.creator = person;
+  }
   if (project.tags.length) ld.keywords = project.tags.join(", ");
   ld.image = imageUrl;
   const links = [project.links?.live, project.links?.repo]
@@ -203,8 +209,10 @@ export function buildLlmsTxt(args: {
   years: string | null;
   posts: Post[];
   projects: Project[];
+  /** Whether the Notes page is linked (off while Notes is hidden). */
+  showNotes?: boolean;
 }): string {
-  const { siteUrl, profile, years, posts, projects } = args;
+  const { siteUrl, profile, years, posts, projects, showNotes = true } = args;
   const name = profile?.full_name ?? "Harsh Pandey";
   const handle = profile?.handle || DEFAULT_HANDLE;
   const blocks: string[] = [`# ${name} (${handle})`];
@@ -227,7 +235,7 @@ export function buildLlmsTxt(args: {
     [
       "## Pages",
       `- [About](${siteUrl}/about)`,
-      `- [Notes](${siteUrl}/notes)`,
+      ...(showNotes ? [`- [Notes](${siteUrl}/notes)`] : []),
       `- [Projects](${siteUrl}/projects)`,
       `- [Full text](${siteUrl}/llms-full.txt): every note and project in full, plus quick facts and Q&A`,
     ].join("\n"),
@@ -294,9 +302,10 @@ export function buildLlmsFullTxt(args: {
   experiences: Experience[];
   facts: QuickFact[];
   inBrief: QA[];
+  showNotes?: boolean;
 }): string {
-  const { siteUrl, profile, years, posts, projects, experiences, facts, inBrief } = args;
-  const sections = [buildLlmsTxt({ siteUrl, profile, years, posts, projects }).trimEnd()];
+  const { siteUrl, profile, years, posts, projects, experiences, facts, inBrief, showNotes } = args;
+  const sections = [buildLlmsTxt({ siteUrl, profile, years, posts, projects, showNotes }).trimEnd()];
 
   if (facts.length) {
     sections.push(

@@ -9,7 +9,8 @@ changes needed to update content.
 
 - **Public site**: home, about, project case studies, Notes (short write-ups
   with tags, an RSS feed and generated share cards), a newsletter subscribe
-  form, contact form, résumé link, light/dark theme, motion, fully responsive.
+  form, contact form, résumé link, a homepage that answers questions out loud (captions and a
+  sound wave), fully responsive.
 - **Admin CMS** (`/admin`): single-user Supabase Auth login. Manage profile
   and socials, toggle/reorder homepage sections, projects, work experience,
   skills, achievements, education, notes (rich-text editor), newsletter
@@ -79,6 +80,8 @@ in [`supabase/README.md`](supabase/README.md); summary:
      `subscribers` table and the four site sections.
    - `supabase/migrations/0007_ivf_assistant.sql` — adds the IVF Assistant
      project.
+   - `supabase/migrations/0008_client_work.sql` — client or personal projects,
+     screen recordings, and project/role on contact messages.
 3. **Run `supabase/seed.sql`** to load starter content (your profile,
    sample sections, etc. — edit it to taste before or after running). Note
    it resets content tables; `setup.sql` only fills empty ones.
@@ -104,12 +107,19 @@ elsewhere, set `resume_url` on the profile in `/admin` to a full URL.
 
 ## Admin usage
 
+The questions and answers in the homepage conversation are not in the admin:
+they live in `src/lib/voice-copy.ts`.
+
 1. Log in at `/admin/login` with the admin account you created in Supabase.
 2. From the dashboard you can manage:
    - **Profile** — name, headline, tagline, bio, Now card, highlights,
-     socials, avatar, résumé URL.
+     socials, résumé URL. (The photos are
+     `public/harsh-pandey-explaining.webp` and the face crop
+     `public/harsh-pandey.webp`; share images use the JPEGs in
+     `src/assets/og/`.)
    - **Sections** — toggle homepage sections on/off and reorder them.
-   - **Projects** — case studies, images, tags, published/draft state.
+   - **Projects** — case studies, client or personal, screen recording or
+     cover image, tags, published/draft state.
    - **Experience** — work history entries.
    - **Skills** — grouped skill tags.
    - **Achievements** — notable accomplishments.
@@ -143,7 +153,7 @@ elsewhere, set `resume_url` on the profile in `/admin` to a full URL.
 ## Deploy / cutover
 
 Moving the live site to this version on a new Supabase project (one set up
-with `supabase/setup.sql`, plus `0007` if it was created before that existed):
+with `supabase/setup.sql`, plus `0007` and `0008` if it was created before those existed):
 
 1. **Switch the env vars first.** In Vercel → Settings → Environment
    Variables, point `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`

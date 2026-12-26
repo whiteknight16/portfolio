@@ -14,7 +14,7 @@ export function AdminPageHeader({
   return (
     <div className="flex flex-wrap items-end justify-between gap-4 border-b border-rule pb-5">
       <div className="min-w-0">
-        <p className="font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-brand">
+        <p className="text-sm font-medium text-brand">
           {kicker}
         </p>
         <h1 className="mt-1 font-display text-[28px] font-semibold leading-tight tracking-tight">

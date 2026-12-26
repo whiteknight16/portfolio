@@ -1,60 +1,35 @@
-import Link from "next/link";
-import { brand } from "@/lib/config";
 import { Container } from "@/components/public/container";
-import { SocialLinks } from "@/components/public/social-icons";
+import { brand } from "@/lib/config";
+import { socialLinks } from "@/lib/socials";
 import type { Profile } from "@/lib/types";
 
-const FOOTER_LINKS = [
-  { href: "/notes", label: "notes" },
-  { href: "/notes/rss.xml", label: "rss", external: true },
-  { href: "/#subscribe", label: "subscribe" },
-] as const;
+const LINK = "focus-ring rounded-sm underline underline-offset-4 focus-visible:outline-ground";
 
 type SiteFooterProps = {
   name?: string;
   handle?: string;
   socials?: Profile["socials"] | null;
-  year?: number;
+  showNotes: boolean;
 };
 
-/** Field notes footer: mono copyright left, links + socials right. Server component. */
-export function SiteFooter({
-  name = brand.name,
-  handle = brand.handle,
-  socials,
-  year = new Date().getFullYear(),
-}: SiteFooterProps) {
+/** Who this is, and where else to find Harsh. Joins the contact block when one sits above it. */
+export function SiteFooter({ name = brand.name, handle = brand.handle, socials, showNotes }: SiteFooterProps) {
   return (
-    <footer className="mt-16 border-t border-rule">
-      <Container className="flex flex-col gap-4 pt-6 pb-8 font-mono text-xs text-faint md:flex-row md:items-center md:justify-between">
-        <p>
-          &copy; {year} {name} &middot; {handle}
+    <footer className="mt-[clamp(80px,10vw,160px)] rounded-t-[28px] bg-ink text-ground">
+      <Container className="flex flex-wrap gap-x-7.5 gap-y-3.5 py-9">
+        <p className="mr-auto">
+          {name}, also known as {handle}
         </p>
-
-        <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
-          <nav className="flex gap-x-5">
-            {FOOTER_LINKS.map((link) =>
-              "external" in link ? (
-                <a
-                  key={link.href}
-                  href={link.href}
-                  className="transition-colors hover:text-foreground"
-                >
-                  {link.label}
-                </a>
-              ) : (
-                <Link
-                  key={link.href}
-                  href={link.href}
-                  className="transition-colors hover:text-foreground"
-                >
-                  {link.label}
-                </Link>
-              ),
-            )}
-          </nav>
-          <SocialLinks socials={socials} iconClassName="size-4" className="gap-3.5" />
-        </div>
+        {socialLinks(socials).map(({ key, label, href }) => (
+          <a key={key} href={href} target="_blank" rel="me noopener noreferrer" className={LINK}>
+            {label}
+          </a>
+        ))}
+        {showNotes ? (
+          <a href="/notes/rss.xml" className={LINK}>
+            RSS
+          </a>
+        ) : null}
       </Container>
     </footer>
   );

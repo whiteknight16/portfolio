@@ -26,6 +26,9 @@ const nullifyEmpty = (val: unknown) => (val === "" || val == null ? null : val);
 /** `"" | undefined` -> `undefined`, otherwise pass through (for optional non-nullable text). */
 const undefineEmpty = (val: unknown) => (val === "" ? undefined : val);
 
+/** `"" | null | undefined` -> `undefined` (for enums with a default). */
+const nullifyToUndefined = (val: unknown) => (val === "" || val == null ? undefined : val);
+
 /** Comma-separated string OR string[] -> trimmed, non-empty string[]. */
 const csvToArray = (val: unknown): string[] => {
   const parts = Array.isArray(val) ? val.map(String) : typeof val === "string" ? val.split(",") : [];
@@ -47,8 +50,8 @@ const optionalUrl = () =>
 /**
  * Optional nullable URL-or-path: `""`/missing -> `null`, otherwise must be
  * either an absolute http(s) URL or a root-relative path (e.g. `/resume.pdf`).
- * Used for `profile.resume_url` and `profile.avatar_url`, which the seed
- * populates with root-relative defaults served from `public/`.
+ * Used for files that may be served from `public/`: the résumé, and a
+ * project's cover and recording.
  */
 const optionalUrlOrPath = () =>
   z.preprocess(
@@ -95,8 +98,6 @@ export const profileSchema = z.object({
   title: defaultedText(),
   headline: defaultedText(),
   bio: defaultedText(),
-  // The seed stores a root-relative default (`/profile.png`); uploads store an absolute URL.
-  avatar_url: optionalUrlOrPath(),
   resume_url: optionalUrlOrPath(),
   location: optionalText(),
   email: z.preprocess(nullifyEmpty, z.email().nullable().default(null)),
@@ -158,7 +159,12 @@ export const projectSchema = z.object({
   summary: defaultedText(),
   content: defaultedText(), // sanitized separately via sanitizeHtml() before persisting
   label: optionalText(),
-  cover_image_url: optionalUrl(),
+  kind: z.preprocess(nullifyToUndefined, z.enum(["personal", "client"]).default("personal")),
+  recording_url: optionalUrlOrPath().refine(
+    (url) => !url || url.startsWith("/") || !/(^|\.)(youtube\.com|youtu\.be|loom\.com|vimeo\.com)$/i.test(new URL(url).hostname),
+    "Screen recording must link to an MP4 or WebM file, not a YouTube, Loom or Vimeo page",
+  ),
+  cover_image_url: optionalUrlOrPath(),
   tags: stringArray(),
   links: z
     .object({
@@ -264,6 +270,8 @@ export const contactSchema = z.object({
   name: z.string().trim().min(1, "Name is required"),
   email: z.email("Enter a valid email address"),
   message: z.string().trim().min(1, "Message is required"),
+  // Anything unexpected counts as a project, so it can never block a message.
+  kind: z.enum(["project", "role"]).catch("project"),
   // Spam-trap field: real users never fill this in (hidden via CSS). Any
   // non-empty value marks the submission as bot traffic and fails validation.
   honeypot: z.string().max(0, "Spam check failed").default(""),

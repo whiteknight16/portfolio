@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { cache } from "react";
 import { NoteArticle, type NoteLink } from "@/components/public/note-article";
 import { JsonLd } from "@/components/seo/json-ld";
-import { getAdjacentPosts, getPostBySlug, getProfile } from "@/lib/content";
+import { getAdjacentPosts, getNotesVisible, getPostBySlug, getProfile } from "@/lib/content";
 import { brand, siteUrl } from "@/lib/config";
 import { noteAuthor, noteImageUrl, noteMetadata } from "@/lib/note-view";
 import { buildBlogPostingJsonLd, buildBreadcrumbJsonLd } from "@/lib/seo";
@@ -32,7 +32,11 @@ export default async function NotePage({ params }: NotePageProps) {
   const post = await getNote(slug);
   if (!post) notFound();
 
-  const [{ previous, next }, profile] = await Promise.all([getAdjacentPosts(post), getProfile()]);
+  const [{ previous, next }, profile, showNotes] = await Promise.all([
+    getAdjacentPosts(post),
+    getProfile(),
+    getNotesVisible(),
+  ]);
 
   return (
     <>
@@ -48,6 +52,7 @@ export default async function NotePage({ params }: NotePageProps) {
         author={noteAuthor(profile)}
         previous={toLink(previous)}
         next={toLink(next)}
+        showNotes={showNotes}
       />
     </>
   );

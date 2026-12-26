@@ -35,24 +35,16 @@ export function nowRows(profile: Profile | null): { key: (typeof NOW_KEYS)[numbe
   });
 }
 
-/** Project card kicker: the label with " · live" appended when a live link exists; `null` when empty. */
-export function projectKicker(label: string | null, hasLive: boolean): string | null {
-  const parts = [label?.trim() || null, hasLive ? "live" : null].filter(Boolean);
-  return parts.length ? parts.join(" · ") : null;
-}
+/** The fields a `ProjectCard` renders: what the card needs instead of the whole row. */
+export type ProjectCardData = Pick<Project, "id" | "slug" | "title" | "summary" | "tags">;
 
-/** The fields a `ProjectCard` renders: what a client component is sent instead of the whole row. */
-export type ProjectCardData = Pick<Project, "id" | "slug" | "title" | "summary" | "label" | "tags" | "links">;
-
-/** A project trimmed to `ProjectCardData` (no case-study HTML; only the live link, which sets the kicker). */
+/** A project trimmed to `ProjectCardData` (no case-study HTML). */
 export function projectCardData(project: Project): ProjectCardData {
   return {
     id: project.id,
     slug: project.slug,
     title: project.title,
     summary: project.summary,
-    label: project.label ?? null,
     tags: project.tags,
-    links: project.links?.live ? { live: project.links.live } : {},
   };
 }

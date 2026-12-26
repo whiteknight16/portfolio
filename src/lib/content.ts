@@ -1,5 +1,6 @@
 import { cache } from "react";
 import { createServerSupabase } from "@/lib/supabase/server";
+import { notesVisible } from "@/lib/work-view";
 import type {
   Achievement,
   Education,
@@ -37,8 +38,8 @@ export const getProfile = cache(async (): Promise<Profile | null> => {
   }
 });
 
-/** Fetches enabled site sections, ordered by `sort_order`. */
-export async function getEnabledSections(): Promise<SiteSection[]> {
+/** Fetches enabled site sections, ordered by `sort_order`. Cached per-request. */
+export const getEnabledSections = cache(async (): Promise<SiteSection[]> => {
   try {
     const supabase = await createServerSupabase();
     const { data, error } = await supabase
@@ -52,7 +53,7 @@ export async function getEnabledSections(): Promise<SiteSection[]> {
   } catch {
     return [];
   }
-}
+});
 
 /** Fetches published projects, ordered by `sort_order` then `created_at`. Cached per-request. */
 export const getPublishedProjects = cache(async (): Promise<Project[]> => {
@@ -71,29 +72,6 @@ export const getPublishedProjects = cache(async (): Promise<Project[]> => {
     return [];
   }
 });
-
-/**
- * Fetches published projects for the home-page preview: featured first,
- * newest first within each group, limited to `limit` rows.
- */
-export async function getFeaturedProjects(limit = 3): Promise<Project[]> {
-  try {
-    const supabase = await createServerSupabase();
-    const { data, error } = await supabase
-      .from("projects")
-      .select("*")
-      .eq("status", "published")
-      .order("featured", { ascending: false })
-      .order("sort_order", { ascending: true })
-      .order("created_at", { ascending: false })
-      .limit(limit);
-
-    if (error) return [];
-    return data ?? [];
-  } catch {
-    return [];
-  }
-}
 
 /** Fetches a single published project by slug. */
 export async function getProjectBySlug(slug: string): Promise<Project | null> {
@@ -246,22 +224,10 @@ export async function getPostBySlug(slug: string): Promise<Post | null> {
   }
 }
 
-/** Fetches the most recent published posts, newest first. */
-export async function getLatestPosts(limit = 5): Promise<Post[]> {
-  try {
-    const supabase = await createServerSupabase();
-    const { data, error } = await supabase
-      .from("posts")
-      .select("*")
-      .eq("status", "published")
-      .order("published_at", { ascending: false })
-      .limit(limit);
-
-    if (error) return [];
-    return data ?? [];
-  } catch {
-    return [];
-  }
+/** Whether the site links to Notes: its section is on and at least one note is published. */
+export async function getNotesVisible(): Promise<boolean> {
+  const [sections, posts] = await Promise.all([getEnabledSections(), getPublishedPosts()]);
+  return notesVisible(sections.map((s) => s.key), posts.length);
 }
 
 /**

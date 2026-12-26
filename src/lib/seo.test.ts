@@ -149,6 +149,7 @@ test("breadcrumbs for a top-level page are Home › page", () => {
 
 const project: Project = {
   id: "pr1",
+  kind: "personal",
   title: "IVF Assistant",
   slug: "ivf-assistant",
   summary: "A live copilot.",
@@ -181,6 +182,16 @@ test("project JSON-LD is a web SoftwareApplication by the person", () => {
     sameAs: ["https://ivf.example", "https://github.com/h/ivf"],
     dateModified: "2026-03-01T00:00:00Z",
   });
+});
+test("project JSON-LD lists the person as a contributor on client work, never the author", () => {
+  const ld = buildProjectJsonLd({ siteUrl: S, project: { ...project, kind: "client" }, imageUrl: I });
+  assert.deepEqual(ld.contributor, { "@id": "https://k.dev/#person" });
+  assert.equal("author" in ld || "creator" in ld, false);
+});
+test("llms.txt drops the Notes page while Notes is hidden", () => {
+  const base = { siteUrl: S, profile: p, years: null, posts: [], projects: [] };
+  assert.ok(buildLlmsTxt(base).includes("](https://k.dev/notes)"));
+  assert.ok(!buildLlmsTxt({ ...base, showNotes: false }).includes("](https://k.dev/notes)"));
 });
 test("project JSON-LD leaves out empty description, keywords and links", () => {
   const ld = buildProjectJsonLd({

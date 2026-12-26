@@ -1,12 +1,13 @@
 "use client";
 
-import { useActionState } from "react";
+import { startTransition, useActionState, type FormEvent } from "react";
 import {
   createProjectAction,
   updateProjectAction,
   type ProjectFormState,
 } from "@/app/admin/(dashboard)/projects/actions";
 import type { Project } from "@/lib/types";
+import { projectKind } from "@/lib/work-view";
 import {
   Card,
   CardContent,
@@ -35,10 +36,18 @@ export function ProjectForm({ project }: { project?: Project | null }) {
   const action = project
     ? updateProjectAction.bind(null, project.id)
     : createProjectAction;
-  const [state, formAction] = useActionState(action, initialState);
+  const [state, formAction, pending] = useActionState(action, initialState);
+
+  // Sent by hand because React resets a form after its `action` runs, which
+  // would throw away everything typed when a save is refused.
+  const onSubmit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const data = new FormData(event.currentTarget);
+    if (!pending) startTransition(() => formAction(data));
+  };
 
   return (
-    <form action={formAction} className="flex flex-col gap-6">
+    <form action={formAction} onSubmit={onSubmit} className="flex flex-col gap-6">
       <Card>
         <CardHeader>
           <CardTitle>Basics</CardTitle>
@@ -75,7 +84,26 @@ export function ProjectForm({ project }: { project?: Project | null }) {
               defaultValue={project?.label ?? ""}
             />
             <p className="text-xs text-muted-foreground">
-              Short kicker, e.g. AI product, SaaS. ‘· live’ is added automatically.
+              Short label, e.g. AI product, SaaS.
+            </p>
+          </div>
+          <div className="flex flex-col gap-1.5 sm:col-span-2">
+            <Label htmlFor="kind">Built for</Label>
+            <Select
+              name="kind"
+              defaultValue={project ? projectKind(project) : "personal"}
+              items={{ client: "A client", personal: "Myself" }}
+            >
+              <SelectTrigger id="kind" className="w-full">
+                <SelectValue placeholder="Built for" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="client">A client</SelectItem>
+                <SelectItem value="personal">Myself</SelectItem>
+              </SelectContent>
+            </Select>
+            <p className="text-xs text-muted-foreground">
+              Client work appears first on the homepage, under “Built for clients”.
             </p>
           </div>
           <div className="flex flex-col gap-1.5 sm:col-span-2">
@@ -144,6 +172,18 @@ export function ProjectForm({ project }: { project?: Project | null }) {
             </div>
           </div>
           <div className="flex flex-col gap-1.5">
+            <Label htmlFor="recording_url">Screen recording</Label>
+            <Input
+              id="recording_url"
+              name="recording_url"
+              placeholder="https://….mp4"
+              defaultValue={project?.recording_url ?? ""}
+            />
+            <p className="text-xs text-muted-foreground">
+              Link to an MP4 or WebM file. It plays silently on a loop and replaces the cover image. YouTube links won&apos;t play.
+            </p>
+          </div>
+          <div className="flex flex-col gap-1.5">
             <Label>Cover image</Label>
             <ImageUpload
               name="cover_image_url"
@@ -195,7 +235,9 @@ export function ProjectForm({ project }: { project?: Project | null }) {
       </Card>
 
       <div className="flex items-center gap-3">
-        <SubmitButton>{project ? "Save changes" : "Create project"}</SubmitButton>
+        <SubmitButton disabled={pending}>
+          {pending ? "Saving…" : project ? "Save changes" : "Create project"}
+        </SubmitButton>
         {state.ok ? (
           <p role="status" className="text-sm text-muted-foreground">
             Saved.

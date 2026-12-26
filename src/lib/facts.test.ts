@@ -70,7 +70,7 @@ test("quick facts: every row derived from the data, in order", () => {
     { label: "Also known as", items: [{ text: "Knight Developer" }] },
     { label: "Based in", items: [{ text: "New Delhi, India" }] },
     { label: "What I do", items: [{ text: "AI engineer & builder" }] },
-    { label: "Shipping AI since", items: [{ text: "Mar 2025 · 1.5+ years" }] },
+    { label: "Shipping AI since", items: [{ text: "Mar 2025, 1.5+ years" }] },
     { label: "Currently", items: [{ text: "Building an AI tutor that teaches live" }] },
     {
       label: "Built",
@@ -99,9 +99,8 @@ test("quick facts omit rows without data and handle zero or one note", () => {
   const facts = buildQuickFacts({ profile: bare, projects: [], noteCount: 0, now: NOW });
   assert.deepEqual(
     facts.map((f) => f.label),
-    ["Name", "Also known as", "Writing"],
+    ["Name", "Also known as"],
   );
-  assert.deepEqual(facts.at(-1)?.items, [{ text: "First note coming soon" }]);
   const one = buildQuickFacts({ profile, projects: [], noteCount: 1, now: NOW });
   assert.deepEqual(one.find((f) => f.label === "Writing")?.items, [{ text: "1 note", href: "/notes" }]);
 });
@@ -123,7 +122,6 @@ test("quick facts fall back to the brand name and handle without a profile", () 
     [
       ["Name", "Harsh Pandey"],
       ["Also known as", "Knight Developer"],
-      ["Writing", "First note coming soon"],
     ],
   );
 });
@@ -137,7 +135,7 @@ const args = {
   now: NOW,
 };
 
-test("in brief: the five Q&As, templated from the data", () => {
+test("in brief: the six Q&As, templated from the data", () => {
   assert.deepEqual(buildInBrief(args), [
     {
       question: "Who is Harsh Pandey?",
@@ -157,6 +155,11 @@ test("in brief: the five Q&As, templated from the data", () => {
     {
       question: "Where does Harsh Pandey work?",
       answer: "Harsh Pandey works as AI Engineer at BerriBot (since Mar 2025).",
+    },
+    {
+      question: "Can I hire Harsh Pandey?",
+      answer:
+        "Yes. Harsh Pandey takes on contract projects for businesses and is open to engineering roles. Both start with a message at https://www.k.dev/#contact.",
     },
     {
       question: "Where does Harsh Pandey write?",
@@ -185,9 +188,9 @@ test("in brief drops what the data doesn't support", () => {
       answer: "Knight Developer is the online handle of Harsh Pandey, used on k.dev.",
     },
     {
-      question: "Where does Harsh Pandey write?",
+      question: "Can I hire Harsh Pandey?",
       answer:
-        "Harsh Pandey's notes are starting soon at https://www.k.dev/notes; new notes can be received by email.",
+        "Yes. Harsh Pandey takes on contract projects for businesses and is open to engineering roles. Both start with a message at https://www.k.dev/#contact.",
     },
   ]);
 });
@@ -212,4 +215,18 @@ test("in brief text never leaks emphasis markers or {years}", () => {
     }
   }
   assert.match(qas[0].answer, /^Harsh Pandey is a Shipping engineer, 1\.5\+ years in based in/);
+});
+
+test("in brief: client work is named apart from personal projects", () => {
+  const answer = (list: Project[]) =>
+    buildInBrief({ ...args, projects: list }).find((qa) => qa.question === "What has Harsh Pandey built?")?.answer;
+  const client: Project = { ...project(9), title: "Quisper.ai", kind: "client" };
+  assert.equal(
+    answer([client, project(1)]),
+    "For clients, Harsh Pandey has built Quisper.ai. Personal projects include Project 1. See all projects at https://www.k.dev/projects.",
+  );
+  assert.equal(
+    answer([client]),
+    "For clients, Harsh Pandey has built Quisper.ai. See all projects at https://www.k.dev/projects.",
+  );
 });

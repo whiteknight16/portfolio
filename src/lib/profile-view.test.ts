@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { proofCells, nowRows, projectKicker, projectCardData } from "./profile-view.ts";
+import { proofCells, nowRows, projectCardData } from "./profile-view.ts";
 import type { Profile, Highlight, Project } from "./types.ts";
 
 const p: Profile = {
@@ -83,25 +83,6 @@ test("projectCardData keeps only what a project card renders", () => {
     slug: "interview-genie",
     title: "Interview Genie",
     summary: "Mock interviews.",
-    label: "SaaS",
     tags: ["ai"],
-    links: { live: "https://ig.example" },
   });
-  const legacy = { ...project, links: {} } as Partial<Project>;
-  delete legacy.label;
-  assert.deepEqual(projectCardData(legacy as Project), {
-    id: "p1",
-    slug: "interview-genie",
-    title: "Interview Genie",
-    summary: "Mock interviews.",
-    label: null,
-    tags: ["ai"],
-    links: {},
-  });
-});
-
-test("projectKicker appends live", () => {
-  assert.equal(projectKicker("SaaS", true), "SaaS · live");
-  assert.equal(projectKicker(null, true), "live");
-  assert.equal(projectKicker(null, false), null);
 });

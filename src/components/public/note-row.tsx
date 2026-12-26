@@ -1,48 +1,45 @@
 import Link from "next/link";
-import { TagChip } from "@/components/public/tag-chip";
+import { StillWave, waveSeed } from "@/components/voice/still-wave";
 import { formatNoteDate } from "@/lib/format";
 import type { NoteRowData } from "@/lib/note-view";
 
+/** Wave bars per minute of reading, and the most a row has room for. */
+const BARS_PER_MINUTE = 4;
+const MAX_BARS = 48;
+
 /**
- * One note in a list (mockup `.note`): date | title, excerpt and an optional
- * "↳ notes on …" source line | read time and first tag. The whole row links to
- * the note. Safe inside client components (no server-only imports; the date is
- * formatted in UTC so it hydrates identically everywhere).
+ * One note in a list: title and excerpt, with a wave as long as the read.
+ * The whole row links to the note. Safe in client components (the date is
+ * formatted in UTC, so it hydrates the same everywhere).
  */
 export function NoteRow({ post }: { post: NoteRowData }) {
   const date = formatNoteDate(post.published_at);
   const excerpt = post.excerpt.trim();
-  const source = post.source_title?.trim();
-  const tag = post.tags[0];
+  const bars = Math.min(MAX_BARS, Math.max(BARS_PER_MINUTE, post.reading_minutes * BARS_PER_MINUTE));
 
   return (
-    <article className="group relative grid grid-cols-1 gap-y-2 border-b border-rule py-5.5 sm:grid-cols-[92px_1fr_120px] sm:gap-x-5.5">
-      <p className="font-mono text-xs text-faint sm:pt-1.5">
-        {date && post.published_at ? <time dateTime={post.published_at}>{date}</time> : null}
-      </p>
-
+    <article className="group relative -mx-4 grid gap-x-[clamp(24px,5vw,90px)] gap-y-4 rounded-panel px-4 py-6.5 transition-colors has-[a:hover]:bg-card sm:-mx-6 sm:px-6 lg:-mx-8 lg:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)] lg:items-center lg:px-8">
       <div>
-        <h3 className="font-display text-[22px] leading-[1.2] font-medium tracking-[-0.01em] text-foreground">
+        <h3 className="type-item text-balance">
           <Link
             href={`/notes/${post.slug}`}
-            className="after:absolute after:inset-0 group-hover:underline group-hover:decoration-1 group-hover:underline-offset-4"
+            className="outline-none after:absolute after:inset-0 after:rounded-panel focus-visible:after:outline-3 focus-visible:after:outline-talk"
           >
             {post.title}
           </Link>
         </h3>
-        {excerpt ? (
-          <p className="mt-1.75 max-w-[72ch] text-[14.5px] leading-[1.55] text-muted-foreground">
-            {excerpt}
-          </p>
-        ) : null}
-        {source ? (
-          <p className="mt-2.5 font-mono text-[11.5px] text-brand">↳ notes on {source}</p>
-        ) : null}
+        {excerpt ? <p className="type-body mt-2 max-w-[56ch] text-pretty">{excerpt}</p> : null}
       </div>
-
-      <div className="flex flex-wrap items-center gap-2 font-mono text-[11.5px] text-faint sm:flex-col sm:items-end sm:pt-1.5 sm:text-right">
-        <span>{post.reading_minutes} min</span>
-        {tag ? <TagChip>{tag}</TagChip> : null}
+      <div>
+        <StillWave count={bars} seed={waveSeed(post.slug)} className="h-10 overflow-hidden" />
+        <p className="mt-2 text-muted-foreground">
+          {post.reading_minutes} minute read
+          {date && post.published_at ? (
+            <>
+              , <time dateTime={post.published_at}>{date}</time>
+            </>
+          ) : null}
+        </p>
       </div>
     </article>
   );

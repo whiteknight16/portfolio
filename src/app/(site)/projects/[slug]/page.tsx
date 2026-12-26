@@ -3,15 +3,14 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getProfile, getProjectBySlug } from "@/lib/content";
 import { Container } from "@/components/public/container";
-import { ContentImage } from "@/components/public/content-image";
-import { Reveal } from "@/components/public/reveal";
+import { ProjectLinks } from "@/components/public/project-links";
+import { ProjectMedia } from "@/components/public/project-media";
 import { Prose } from "@/components/public/prose";
 import { TagChip } from "@/components/public/tag-chip";
 import { JsonLd } from "@/components/seo/json-ld";
 import { brand, rssAlternateTypes, defaultOgImages, openGraphBase, siteUrl } from "@/lib/config";
-import { safeHttpUrl } from "@/lib/note-view";
-import { projectKicker } from "@/lib/profile-view";
 import { buildBreadcrumbJsonLd, buildProjectJsonLd } from "@/lib/seo";
+import { projectKind } from "@/lib/work-view";
 
 // Reads the live project row on every request — never prerender it.
 export const dynamic = "force-dynamic";
@@ -45,24 +44,20 @@ export async function generateMetadata({ params }: ProjectPageProps): Promise<Me
   };
 }
 
-const MONO_BUTTON =
-  "inline-block rounded-[3px] border-[1.5px] border-foreground px-3.75 py-2.5 font-mono text-[12.5px] font-medium transition-colors";
-
 export default async function ProjectPage({ params }: ProjectPageProps) {
   const { slug } = await params;
   const project = await getProjectBySlug(slug);
   if (!project) notFound();
 
-  const kicker = projectKicker(project.label, false);
   const tags = project.tags.filter((tag) => tag.trim());
-  const live = safeHttpUrl(project.links?.live ?? null);
-  const repo = safeHttpUrl(project.links?.repo ?? null);
+  const label = project.label?.trim();
+  const builtFor = projectKind(project) === "client" ? "Built for a client" : "Built on my own time";
 
   const path = `/projects/${project.slug}`;
-  const imageUrl = project.cover_image_url || `${siteUrl}${defaultOgImages[0]}`;
+  const imageUrl = new URL(project.cover_image_url || defaultOgImages[0], siteUrl).href;
 
   return (
-    <Container as="article" className="pt-9 pb-5 sm:pt-11">
+    <Container as="article" className="pt-[clamp(24px,4vw,56px)]">
       <JsonLd data={buildProjectJsonLd({ siteUrl, project, imageUrl })} />
       <JsonLd
         data={buildBreadcrumbJsonLd(siteUrl, [
@@ -70,79 +65,46 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
           { name: project.title, path },
         ])}
       />
-      <div className="mx-auto max-w-170">
-        <Reveal>
-          <Link
-            href="/projects"
-            className="font-mono text-xs text-muted-foreground transition-colors hover:text-foreground"
-          >
-            ← all projects
-          </Link>
-
-          {kicker ? (
-            <p className="mt-6.5 font-mono text-[11px] font-medium tracking-[0.12em] text-brand uppercase">
-              {kicker}
-            </p>
-          ) : null}
-
-          <h1 className="mt-3.5 font-display text-[36px] leading-[1.06] font-normal tracking-[-0.025em] text-balance text-foreground sm:text-[50px] sm:leading-[1.04]">
-            {project.title}
-          </h1>
-
-          {project.summary ? (
-            <p className="mt-4 font-display text-lg leading-normal font-light text-muted-foreground sm:text-xl">
-              {project.summary}
-            </p>
-          ) : null}
-
-          {tags.length > 0 ? (
-            <ul className="mt-5 flex flex-wrap gap-2" aria-label="Tags">
-              {tags.map((tag) => (
-                <li key={tag}>
-                  <TagChip>{tag}</TagChip>
-                </li>
-              ))}
-            </ul>
-          ) : null}
-
-          {live || repo ? (
-            <div className="mt-6 flex flex-wrap gap-2.5">
-              {live ? (
-                <a
-                  href={live}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={`${MONO_BUTTON} bg-foreground text-background hover:opacity-85`}
-                >
-                  Live site ↗
-                </a>
-              ) : null}
-              {repo ? (
-                <a
-                  href={repo}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={`${MONO_BUTTON} text-foreground hover:bg-foreground/5`}
-                >
-                  Source code ↗
-                </a>
-              ) : null}
-            </div>
-          ) : null}
-        </Reveal>
-
-        {project.cover_image_url ? (
-          <ContentImage
-            src={project.cover_image_url}
-            alt=""
-            width={1200}
-            height={630}
-            sizes="(min-width: 768px) 680px, 100vw"
-            className="mt-8 w-full rounded-[4px] border border-rule object-cover"
-          />
+      <div className="mx-auto max-w-190">
+        <Link href="/projects" className="focus-ring rounded-sm font-semibold underline underline-offset-4">
+          All projects
+        </Link>
+        <h1 className="type-page mt-7 text-balance">{project.title}</h1>
+        <p className="mt-5 text-[clamp(18px,1.5vw,21px)] text-muted-foreground">
+          {label ? `${label}. ` : ""}
+          {builtFor}.
+        </p>
+        {project.summary ? (
+          <p className="mt-5 text-[clamp(20px,1.7vw,25px)] leading-[1.45] text-pretty">{project.summary}</p>
         ) : null}
+        <ProjectLinks project={project} external className="mt-6 text-lg" />
+      </div>
 
-        <Prose html={project.content} className="mt-7.5" />
+      <ProjectMedia
+        title={project.title}
+        recording={project.recording_url ?? null}
+        cover={project.cover_image_url}
+        sizes="(min-width: 1100px) 1040px, 100vw"
+        className="mx-auto mt-10 max-w-260 rounded-panel"
+      />
+
+      <div className="mx-auto max-w-190">
+        <Prose html={project.content} className="mt-10" />
+        {tags.length > 0 ? (
+          <ul className="mt-10 flex flex-wrap gap-2" aria-label="Tags">
+            {tags.map((tag) => (
+              <li key={tag}>
+                <TagChip>{tag}</TagChip>
+              </li>
+            ))}
+          </ul>
+        ) : null}
+        <p className="mt-12 rounded-panel bg-tint p-[clamp(24px,3vw,38px)] text-xl leading-snug font-semibold tracking-[-0.015em]">
+          Need something like this?{" "}
+          <Link href="/#contact" className="focus-ring rounded-sm underline underline-offset-4">
+            Tell me about it
+          </Link>
+        </p>
       </div>
     </Container>
   );

@@ -202,7 +202,7 @@ export function PostForm({ post }: { post?: Post | null }) {
                   target="_blank"
                   className="underline underline-offset-2"
                 >
-                  View on site ↗
+                  View on site
                 </Link>
               </>
             ) : null}

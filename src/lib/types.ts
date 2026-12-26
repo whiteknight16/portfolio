@@ -48,6 +48,9 @@ export interface SiteSection {
   sort_order: number;
 }
 
+/** Built for a client, or on Harsh's own time. */
+export type ProjectKind = "personal" | "client";
+
 export interface Project {
   id: string;
   title: string;
@@ -61,6 +64,10 @@ export interface Project {
     repo?: string;
   };
   label: string | null;
+  /** Missing until migration 0008 is run; read it through `projectKind`. */
+  kind?: ProjectKind;
+  /** Link to an MP4/WebM screen recording. Missing until migration 0008 is run. */
+  recording_url?: string | null;
   featured: boolean;
   status: "draft" | "published";
   sort_order: number;
@@ -130,11 +137,15 @@ export interface Post {
   updated_at: string;
 }
 
+export type ContactKind = "project" | "role";
+
 export interface ContactMessage {
   id: string;
   name: string;
   email: string;
   message: string;
+  /** What the message is about. Missing until migration 0008 is run. */
+  kind?: ContactKind | null;
   is_read: boolean;
   created_at: string;
 }

@@ -30,7 +30,6 @@ export async function updateProfileAction(
     title: formData.get("title"),
     headline: formData.get("headline"),
     bio: formData.get("bio"),
-    avatar_url: formData.get("avatar_url"),
     resume_url: formData.get("resume_url"),
     location: formData.get("location"),
     email: formData.get("email"),

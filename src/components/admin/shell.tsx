@@ -22,7 +22,6 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { ThemeToggle } from "@/components/theme-toggle";
 import { signOutAction } from "@/app/admin/login/actions";
 import { cn } from "@/lib/utils";
 
@@ -92,7 +91,7 @@ function AdminBrand() {
   return (
     <div className="flex flex-col leading-tight">
       <span className="font-display text-lg font-semibold tracking-tight">Admin</span>
-      <span className="font-mono text-[11px] text-faint">@knightdeveloper</span>
+      <span className="text-xs text-faint">@knightdeveloper</span>
     </div>
   );
 }
@@ -105,7 +104,7 @@ function ViewSiteLink() {
       rel="noopener"
       className="mb-1 flex items-center gap-2.5 rounded-md px-3 py-2 text-sm font-medium text-sidebar-foreground/80 transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
     >
-      View site ↗
+      View site
     </Link>
   );
 }
@@ -142,7 +141,6 @@ export function AdminShell({
       <aside className="hidden w-60 shrink-0 flex-col border-r border-rule bg-sidebar text-sidebar-foreground md:flex">
         <div className="flex h-16 items-center justify-between border-b border-rule px-4">
           <AdminBrand />
-          <ThemeToggle />
         </div>
         <NavLinks pathname={pathname} unreadMessageCount={unreadMessageCount} />
         <div className="border-t border-rule p-3">
@@ -160,7 +158,7 @@ export function AdminShell({
             className="absolute inset-0 bg-black/40"
             onClick={() => setOpen(false)}
           />
-          <div className="relative flex h-full w-64 flex-col bg-sidebar text-sidebar-foreground shadow-ink-lg">
+          <div className="relative flex h-full w-64 flex-col bg-sidebar text-sidebar-foreground">
             <div className="flex h-16 items-center justify-between border-b border-rule px-4">
               <AdminBrand />
               <button
@@ -196,9 +194,6 @@ export function AdminShell({
             <Menu className="size-5" />
           </button>
           <AdminBrand />
-          <div className="ml-auto">
-            <ThemeToggle />
-          </div>
         </header>
         <main className="flex-1 overflow-y-auto p-4 md:p-6">{children}</main>
       </div>

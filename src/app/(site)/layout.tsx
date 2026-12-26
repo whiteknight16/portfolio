@@ -5,28 +5,25 @@ import { JsonLd } from "@/components/seo/json-ld";
 import {
   getCurrentExperience,
   getEducation,
+  getNotesVisible,
   getProfile,
   getSkillsByCategory,
 } from "@/lib/content";
 import { brand, siteUrl } from "@/lib/config";
 import { buildPersonJsonLd, buildWebsiteJsonLd } from "@/lib/seo";
 
-// Entrance-animated wrappers (`Reveal`, the hero lines) are server-rendered
-// at `opacity: 0` until motion hydrates; without JS they would never appear.
-const NO_JS_STYLE = "[data-reveal]{opacity:1!important;transform:none!important}";
-
 /**
  * Public site chrome. This route group wraps all public pages with the nav,
  * footer and the site-wide Person/WebSite JSON-LD, without touching `/admin`
- * (its layout lives at `src/app/admin/(dashboard)/layout.tsx`). A <noscript>
- * style keeps animated content visible when JS is off.
+ * (its layout lives at `src/app/admin/(dashboard)/layout.tsx`).
  */
 export default async function SiteLayout({ children }: { children: ReactNode }) {
-  const [profile, skillGroups, currentExperience, education] = await Promise.all([
+  const [profile, skillGroups, currentExperience, education, showNotes] = await Promise.all([
     getProfile(),
     getSkillsByCategory(),
     getCurrentExperience(),
     getEducation(),
+    getNotesVisible(),
   ]);
 
   const name = profile?.full_name ?? brand.name;
@@ -51,13 +48,10 @@ export default async function SiteLayout({ children }: { children: ReactNode }) 
 
   return (
     <div className="flex min-h-dvh flex-col">
-      <noscript>
-        <style>{NO_JS_STYLE}</style>
-      </noscript>
       <JsonLd data={jsonLd} />
-      <SiteNav name={name} handle={handle} />
+      <SiteNav name={name} showNotes={showNotes} />
       <main className="flex-1">{children}</main>
-      <SiteFooter name={name} handle={handle} socials={profile?.socials} />
+      <SiteFooter name={name} handle={handle} socials={profile?.socials} showNotes={showNotes} />
     </div>
   );
 }
