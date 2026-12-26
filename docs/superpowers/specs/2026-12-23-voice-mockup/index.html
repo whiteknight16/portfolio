@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en" data-notes="on">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Harsh Pandey: homepage mockup</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mona+Sans:wdth,wght@75..125,400..700&display=swap" rel="stylesheet">
+<style>
+/* ============ EDIT HERE: LOOKS ============ */
+:root{
+  --ease:cubic-bezier(.23,1,.32,1); --move:cubic-bezier(.77,0,.175,1);
+}
+:root{--display:"Mona Sans",sans-serif;--body:"Mona Sans",sans-serif;
+  --ground:#F5F4F9;--ink:#1D1733;--surface:#FFFFFF;--tint:#E5E1F0;--soft:#5E5775;
+  --q1:#C3BBD9;--q2:#5A4B8C;--q3:#E56F35;          /* quiet, talking, loudest */
+  --a:#1D1733;--on-a:#F5F4F9;--c:#E56F35;--on-c:#1D1733;--d:#E5E1F0;--on-d:#1D1733;--end:#1D1733;--on-end:#F5F4F9;--you:#E56F35;--r:20px}
+
+/* ============ BASE ============ */
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth}
+body{background:var(--ground);color:var(--ink);font:400 18px/1.5 var(--body);overflow-x:clip;transition:background-color .5s ease,color .5s ease}
+a{color:inherit;text-underline-offset:.2em;text-decoration-thickness:1.5px}
+button,input,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.wrap{padding-inline:clamp(18px,3.4vw,56px)}
+h1,h2,h3{font-family:var(--display);line-height:.95;letter-spacing:-.03em}
+h2{font-size:clamp(34px,4.1vw,62px);font-weight:600;text-wrap:balance}
+
+/* ============ HERO ============ */
+.hero{min-height:100svh;display:flex;flex-direction:column;padding-bottom:clamp(20px,3vw,40px)}
+nav{display:flex;justify-content:flex-end;gap:clamp(18px,2.4vw,36px);padding-block:22px;font-weight:600;font-size:17px}
+nav a{text-decoration:none}nav a:hover{text-decoration:underline}
+.name{font-weight:600;font-size:clamp(52px,8.3vw,140px);line-height:.95;letter-spacing:-.045em;margin-left:-.05em}
+.aka{font-size:clamp(18px,1.5vw,23px);color:var(--soft);margin-top:1em}
+.top2{flex:1;display:grid;grid-template-columns:minmax(0,1fr) clamp(300px,29vw,460px);gap:0 24px;min-height:440px;margin-bottom:clamp(20px,2.6vw,40px)}
+.lead{display:flex;flex-direction:column;padding-top:2vw}
+.script{padding-block:0 clamp(90px,12vw,180px)}.script h2{margin-bottom:clamp(28px,4vw,56px)}
+.script dl{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:34px clamp(24px,5vw,90px)}
+.script dt{font:600 clamp(20px,1.5vw,24px)/1.25 var(--display)}.script dd{max-width:60ch;font-size:19px}
+.stage{position:relative;flex:1;min-height:150px}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%}
+.face{position:relative;border-radius:var(--r);background:var(--tint);overflow:hidden}
+.face img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 0;filter:saturate(.94)}
+.talk{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:clamp(24px,5vw,90px);align-items:start}
+.caption{font-size:clamp(21px,2vw,31px);line-height:1.25;font-weight:500;letter-spacing:-.012em;min-height:5.1em;text-wrap:pretty;font-weight:450}
+.caption span{opacity:0;transition:opacity .16s ease}.caption span.on{opacity:1}
+.after{display:flex;gap:20px;min-height:30px;font-weight:600}
+.after button{background:none;border:0;padding:0;text-decoration:underline;text-underline-offset:.2em;cursor:pointer}
+.ask{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end}
+.ask button{border:0;border-radius:12px;background:var(--surface);color:var(--ink);padding:13px 19px;font-weight:500;cursor:pointer;transition:transform .16s var(--ease),background-color .2s ease,color .2s ease}
+.ask button:active{transform:scale(.97)}
+.ask button[aria-pressed=true]{background:var(--ink);color:var(--ground)}
+.ask p{flex-basis:100%;text-align:right;font-size:16px}
+
+/* ============ PROJECTS: bars that open ============ */
+.projects{padding-block:clamp(80px,11vw,170px) 0}
+.projects h2{margin-bottom:clamp(28px,4vw,60px)}
+.bars{display:flex;gap:12px;height:min(62vh,540px);min-height:440px}
+.bar{position:relative;flex:1 1 0;min-width:72px;border-radius:var(--r);overflow:hidden;background:var(--tint);color:var(--ink);transition:flex-grow .6s var(--move),background-color .4s ease,color .3s ease}
+.bar.open{flex-grow:7;background:var(--a);color:var(--on-a)}
+.bar>button{position:absolute;inset:0;width:100%;background:none;border:0;cursor:pointer;border-radius:inherit;transition:opacity .25s ease}
+.bar>button:focus-visible{outline-color:currentColor;outline-offset:-10px}
+.bar>button span{position:absolute;left:50%;bottom:30px;writing-mode:vertical-rl;transform:translateX(-50%) rotate(180deg);font:600 clamp(19px,1.6vw,25px)/1 var(--display);white-space:nowrap}
+.bar.open>button{opacity:0;pointer-events:none}
+.panel{position:absolute;inset:0 auto 0 0;width:var(--open,800px);padding:48px 56px;display:grid;grid-template-columns:1fr .82fr;gap:44px;opacity:0;visibility:hidden;transition:opacity .2s ease,visibility 0s .2s}
+.bar.open .panel{opacity:1;visibility:visible;transition:opacity .35s ease .3s}
+.panel h3{font-size:clamp(28px,2.9vw,46px);font-weight:600;margin-bottom:20px;text-wrap:balance}
+.panel p{max-width:46ch}.panel .links{display:flex;gap:22px;margin-top:22px;font-weight:600}
+.slot{border-radius:12px;border:1.5px dashed currentColor;display:grid;place-items:center;text-align:center;padding:24px;font-size:16px;opacity:.75}
+
+/* ============ WORK: length = time there ============ */
+.work{padding-block:clamp(90px,12vw,190px)}
+.work h2{margin-bottom:clamp(28px,4vw,56px)}.work .key{margin-bottom:clamp(36px,5vw,70px);max-width:56ch}
+.job{display:grid;grid-template-columns:minmax(150px,1fr) minmax(0,3fr);gap:6px clamp(24px,4vw,70px);margin-bottom:clamp(34px,3.6vw,54px)}
+.job .when{color:var(--soft);font-size:17px;padding-top:.35em}
+.job h3{font-size:clamp(23px,2.1vw,32px);font-weight:600;line-height:1.12;margin-bottom:8px}
+.clients{padding-top:clamp(80px,9vw,140px)}.clients h2,.hire h2{margin-bottom:clamp(28px,4vw,56px)}
+.hire{padding-bottom:clamp(80px,9vw,140px)}.ways{display:grid;grid-template-columns:1fr 1fr;gap:clamp(16px,2vw,28px)}
+.way{border-radius:var(--r);background:var(--tint);padding:clamp(26px,3.4vw,52px);display:flex;flex-direction:column;align-items:flex-start}.way:first-child{background:var(--a);color:var(--on-a)}
+.way h3{font-size:clamp(26px,2.5vw,38px);font-weight:600;line-height:1.1;margin-bottom:14px}.way p{max-width:44ch;margin-bottom:26px}
+.way a{margin-top:auto;padding:13px 19px;border-radius:12px;font-weight:600;text-decoration:none;background:var(--ink);color:var(--ground)}.way:first-child a{background:var(--c);color:var(--on-c)}
+.product{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(24px,4vw,70px);background:var(--tint);border-radius:var(--r);padding:clamp(26px,3.4vw,52px);margin-bottom:clamp(16px,2vw,28px)}.product h3{font-size:clamp(28px,2.9vw,46px);font-weight:600;margin-bottom:16px}.product p{max-width:48ch}.product .slot{min-height:260px}.job p{max-width:60ch}
+
+/* ============ NOTES: like voice notes, longer read = longer wave ============ */
+.notes{padding-bottom:clamp(90px,12vw,180px)}.notes h2{margin-bottom:14px}.notes .key{margin-bottom:clamp(24px,3.4vw,48px)}
+[data-notes=off] .notes,[data-notes=off] .nav-notes{display:none}
+.note{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:clamp(24px,5vw,90px);align-items:center;padding:26px 32px;margin-inline:-32px;border-radius:var(--r);text-decoration:none;transition:background-color .2s ease}
+.note h3{font-size:clamp(23px,2.1vw,32px);font-weight:600;line-height:1.12;margin-bottom:10px;text-wrap:balance}.note p{max-width:54ch}
+.wave{display:flex;align-items:center;gap:4px;height:44px}
+.wave i{width:3px;border-radius:9px;background:var(--q);height:calc(var(--h)*1%);transition:transform .35s var(--ease);transition-delay:calc(var(--i)*9ms)}
+.note small{display:block;font-size:16px;margin-top:10px}
+@media(hover:hover){.note:hover{background:var(--surface)}.note:hover .wave i{transform:scaleY(1.35)}}
+/* ---- one note ---- */
+.read{display:none}body.reading main{display:none}body.reading .read{display:block}
+.read .top{position:sticky;top:0;z-index:3;background:var(--ground);display:flex;align-items:center;gap:26px;padding-block:14px}
+.read .top a{font-weight:600;white-space:nowrap}.read .scrub{flex:1;min-width:0;height:34px;gap:4px;overflow:hidden}
+.read .scrub i{flex:1;width:auto;max-width:3px;background:var(--ink);opacity:.18;transition:none}.read .scrub i.on{background:var(--q);opacity:1}
+.read article{max-width:760px;margin:clamp(40px,6vw,90px) auto 0}
+.read h1{font-size:clamp(36px,4.4vw,62px);font-weight:600;line-height:1;text-wrap:balance;margin-bottom:22px}
+.read .meta{margin-bottom:38px}.read .short{background:var(--d);color:var(--on-d);border-radius:var(--r);padding:32px 38px;margin-bottom:44px}
+.read .short h2{font-size:24px;line-height:1.2;margin-bottom:12px;letter-spacing:-.01em}.read .short li+li{margin-top:8px}.read .short ul{padding-left:20px}
+.read article>p{font-size:21px;line-height:1.62;margin-bottom:1.2em;text-wrap:pretty}.read article>h2{font-size:34px;margin:1.6em 0 .6em}
+.read pre{background:var(--a);color:var(--on-a);border-radius:14px;padding:26px 30px;overflow:auto;font-size:16px;margin-block:30px}
+.read .end{background:var(--end);color:var(--on-end);border-radius:var(--r);padding:38px;margin-block:60px 100px}
+.read .end h2{font-size:34px;margin-bottom:10px}.read .end form{display:flex;flex-wrap:wrap;gap:14px;margin-top:22px}
+.read .end input{flex:1;min-width:200px;background:none;border:0;border-bottom:2px solid currentColor;padding:10px 0;font-size:19px}
+
+/* ============ YOUR TURN ============ */
+.turn{background:var(--end);color:var(--on-end);border-radius:28px 28px 0 0;padding-block:clamp(60px,8vw,120px) 36px}
+.reply{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(30px,6vw,100px)}
+.say{display:flex;flex-direction:column}
+.turn h2{font-size:clamp(44px,6.4vw,100px);font-weight:600}
+.say p{max-width:34ch;margin-top:22px;font-size:clamp(18px,1.5vw,22px);line-height:1.45}
+.turn canvas{display:block;width:100%;flex:1;min-height:110px;margin-top:26px}
+.turn form{display:grid;grid-template-columns:1fr 1fr;gap:22px 18px;background:var(--ground);color:var(--ink);border-radius:var(--r);padding:clamp(24px,2.8vw,42px)}
+.turn fieldset{border:0;padding:0;margin:0;grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.turn legend,.f label{padding:0;font-weight:600;font-size:16px;margin-bottom:9px;display:block}
+.turn fieldset label{position:relative;cursor:pointer}
+.turn fieldset input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.turn fieldset span{display:block;text-align:center;padding:13px 16px;border-radius:12px;background:var(--tint);font-weight:500;transition:background-color .2s ease,color .2s ease}
+.turn fieldset input:checked+span{background:var(--ink);color:var(--ground)}
+.turn fieldset input:focus-visible+span{outline:3px solid var(--q2);outline-offset:3px}
+.f input,.f textarea{display:block;width:100%;background:#fff;border:1.5px solid #8A83A3;border-radius:12px;padding:13px 15px;font-size:18px;line-height:1.45;resize:vertical;transition:border-color .2s ease}
+.f textarea::placeholder{color:#6B6483;opacity:1}
+.f input:focus,.f textarea:focus{outline:3px solid var(--q3);outline-offset:0;border-color:var(--ink)}
+.turn .wide{grid-column:1/-1}.turn .send{justify-self:stretch;padding:17px 28px;font-weight:600;font-size:18px}
+.turn :focus-visible{outline-color:var(--on-end)}
+.send{justify-self:start;border:0;border-radius:12px;background:var(--c);color:var(--on-c);padding:15px 28px;font-weight:700;cursor:pointer;transition:transform .16s var(--ease)}
+.send:active{transform:scale(.97)}
+.turn footer{display:flex;flex-wrap:wrap;gap:14px 30px;margin-top:clamp(50px,7vw,100px);font-size:16px}.turn footer span{margin-right:auto}
+
+/* ============ MOCKUP-ONLY SWITCHER ============ */
+.looks{position:fixed;right:14px;bottom:14px;z-index:9;display:flex;gap:4px 14px;background:#fff;color:#000;border-radius:22px;padding:7px 14px;font:14px/1.2 system-ui;box-shadow:0 4px 20px #0003}
+.looks div{display:flex;align-items:center;gap:2px}.looks b{margin-right:4px}
+.looks button{border:0;background:none;color:#000;border-radius:99px;padding:6px 9px;cursor:pointer}.looks button[aria-pressed=true]{background:#000;color:#fff}
+
+@media(max-width:820px){
+  .top2{display:flex;flex-direction:column;gap:22px}.lead{padding-top:8px;display:contents}.name{font-size:17.5vw;order:0}.aka{order:1;margin:0}.face{order:2;height:auto;aspect-ratio:1/1.12}.stage{order:3;flex:none;min-height:0;height:70px}
+  .looks{display:grid;gap:0;opacity:.94;font-size:12px}
+  .talk{grid-template-columns:minmax(0,1fr)}.ask{justify-content:flex-start}.ask p{text-align:left}
+  .bars{flex-direction:column;height:auto;min-height:0}
+  .bar{flex:none;min-width:0;height:68px;transition:height .5s var(--move)}
+  .bar.open{height:var(--tall,520px)}
+  .bar>button span{writing-mode:horizontal-tb;transform:translateY(-50%);left:28px;top:50%;bottom:auto}
+  .panel{width:100%;bottom:auto;padding:32px 28px;grid-template-columns:minmax(0,1fr);gap:24px}.slot{height:130px}
+  .script dl{grid-template-columns:minmax(0,1fr);gap:10px}.script dd{margin-bottom:26px}
+  .note{grid-template-columns:minmax(0,1fr);gap:16px;padding:22px 18px;margin-inline:-18px;border-radius:var(--r)}.read .top{gap:16px}.read .short,.read .end{padding:26px 24px}
+  .product{grid-template-columns:minmax(0,1fr)}.product .slot{min-height:150px}
+  .job{grid-template-columns:minmax(0,1fr)}.ways{grid-template-columns:minmax(0,1fr)}
+  .reply{grid-template-columns:minmax(0,1fr)}.turn canvas{flex:none;height:64px;min-height:0}.turn form{grid-template-columns:minmax(0,1fr);margin-inline:-6px;padding:22px 20px}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before{transition-duration:.01ms!important;transition-delay:0s!important}}
+</style>
+</head>
+<body>
+<main>
+<section class="hero wrap">
+  <nav aria-label="Main"><a href="#work">Work</a><a href="#projects">Projects</a><a class="nav-notes" href="#notes">Notes</a><a href="#about">About</a><a href="#turn">Contact</a></nav>
+  <div class="top2"><div class="lead"><h1 class="name">Harsh Pandey</h1><p class="aka"></p><div class="stage"><canvas aria-hidden="true"></canvas></div></div>
+  <div class="face"><img src="harsh-laptop.webp" alt="Harsh Pandey"></div></div>
+  <div class="talk">
+    <div><p class="caption" aria-hidden="true"></p><p id="live" aria-live="polite" style="position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden"></p><div class="after"></div></div>
+    <div class="ask"></div>
+  </div>
+</section>
+<section class="clients wrap" id="work"><h2></h2><div class="cases"></div></section>
+<section class="projects wrap" id="projects"><h2></h2><div class="bars"></div></section>
+<section class="work wrap" id="experience"><h2></h2><div class="jobs"></div></section>
+<section class="hire wrap" id="hire"><h2></h2><div class="ways"></div></section>
+<section class="notes wrap" id="notes"><h2></h2><p class="key"></p><div class="list"></div></section>
+<section class="script wrap" id="about"><h2></h2><dl></dl></section>
+<section class="turn wrap" id="turn">
+  <div class="reply"><div class="say"><h2></h2><p></p><canvas aria-hidden="true"></canvas></div>
+  <form>
+    <fieldset><legend>What is it about?</legend><label><input type="radio" name="kind" value="project" checked><span>A project</span></label><label><input type="radio" name="kind" value="role"><span>A role</span></label></fieldset>
+    <div class="f"><label for="nm">Your name</label><input id="nm" autocomplete="name"></div>
+    <div class="f"><label for="em">Your email</label><input id="em" type="email" autocomplete="email"></div>
+    <div class="f wide"><label for="msg">Message</label><textarea id="msg" rows="5"></textarea></div>
+    <button class="send wide" type="button">Send message</button>
+  </form></div>
+  <footer><span>Harsh Pandey, also known as Knight Developer</span><a href="https://github.com/whiteknight16">GitHub</a><a href="https://www.linkedin.com/in/harshpandey61/">LinkedIn</a><a href="https://www.instagram.com/whiteknight__19/">Instagram</a></footer>
+</section>
+</main>
+<div class="read wrap"></div>
+<div class="looks" role="group" aria-label="Mockup look"></div>
+
+<script>
+/* ============ EDIT HERE: WORDS ============ */
+const C={
+  intro:"I build AI that talks to people and does the whole job: tutors that teach, interviewers that interview.",
+  aka:"AI product engineer in New Delhi, known online as Knight Developer",
+  hint:"Ask me something. You can interrupt.",
+  asks:[
+    {q:"Who are you?",a:"I'm Harsh, an AI product engineer in New Delhi. I take over jobs a person used to do, end to end, with AI that speaks and listens while it works."},
+    {q:"What have you built?",a:"For clients, Quisper.ai, which prompts clinic counsellors live as they talk, and a college's official website. At work, an AI tutor and an AI interviewer. On my own, a job-prep tool and a notes app with real billing.",go:["See the work","#work"]},
+    {q:"Can we work together?",a:"Yes, in two ways. Bring me a project and I'll build it from first call to launch. Or talk to me about a role on your team.",go:["See both ways","#hire"]},
+    {q:"What's hard about voice?",a:"The failures that only appear in production. Sessions drop, audio lags, people reconnect halfway through a sentence. I stay for the part where it breaks."}
+  ],
+  projectsTitle:"Built on my own time",
+  projects:[
+    {t:"Interview Genie",d:"Give it one specific role and it makes a tailored resume, a cover letter and a practice set, with market data that stays fresh.",l:[["Visit site","https://interview-genie-snowy.vercel.app"],["View code","https://github.com/whiteknight16/interview-genie"]]},
+    {t:"Notes Nest",d:"A note-taking app built as a complete product: real sign-in, real subscription billing and a typed Postgres backend behind the editor.",l:[["Visit site","https://notes-nest.vercel.app"],["View code","https://github.com/whiteknight16/Notes-Nest"]]},
+    {t:"Gymkhana",d:"A fitness platform with separate sides for admins and members, progress tracking, and charts that make the numbers mean something.",l:[["View code","https://github.com/whiteknight16/Gymkhana"]]}
+  ],
+  clientsTitle:"Built for clients",
+  cases:[
+    {t:"Quisper.ai",d:"A live copilot for IVF clinic counsellors. It listens to the conversation and prompts them with the right thing to say at the right moment."},
+    {t:"REC Mirzapur",d:"The official website for a state engineering college. I gathered the requirements, built it alone and handed it over so staff could run it without me."}
+  ],
+  hireTitle:"Two ways to work with me",
+  ways:[
+    {t:"Bring me a project",d:"For businesses that need something built: AI that talks to your customers or staff, a web product, or a website your team can run. I take it from requirements to handover.",b:"Start a project",k:"project"},
+    {t:"Add me to your team",d:"For companies hiring an engineer who has shipped live voice AI, full products and the parts that only break in production.",b:"Talk about a role",k:"role"}
+  ],
+  workTitle:"Where I've worked",
+  /* newest first */
+  jobs:[
+    {r:"Software Engineer, BerriBot",w:"Since Mar 2026",d:"Building an AI tutor that teaches live over voice and video, marks assessments and moves learners through a syllabus."},
+    {r:"Full Stack Engineer, SkillSync",w:"Mar 2025 to Feb 2026",d:"Shipped an AI interviewer that runs screening, technical and behavioural rounds in one live spoken session."},
+    {r:"Generative AI Intern, EY",w:"Jul to Aug 2024",d:"Built an AI assistant over internal data, and a portal to put unassigned staff back on work."},
+    {r:"Full Stack Developer Intern, Ransh Innovations",w:"Nov 2023 to May 2024",d:"First engineering hire at an early-stage startup. Built the product end to end with the founder."}
+  ],
+  notesTitle:"Notes",
+  notesKey:"A longer wave is a longer read. (Samples, to show the layout.)",
+  notes:[
+    {t:"Why a voice agent goes quiet halfway through a call",d:"What happens when the connection drops, and how to pick the conversation back up.",w:"12 Jan 2027",m:9},
+    {t:"Letting people interrupt the AI",d:"Stopping mid-sentence is harder than talking.",w:"28 Dec 2026",m:6},
+    {t:"What I check before a demo becomes a product",d:"A short list for the thousandth session.",w:"20 Dec 2026",m:3}
+  ],
+  note:{
+    short:["Three plain takeaways go here.","Busy readers and AI assistants both pick these up first.","You already have a field for this in the admin."],
+    body:["This is sample text, so you can judge the page and not the writing. Body text is large, lines stay short, and nothing sits beside the article to pull your eye away.","The wave at the top fills with colour as you scroll, the way a voice message fills as it plays. It shows how much is left without a number.",
+      ["h2","Headings look like this"],"A note about something you built can include code. It gets its own dark panel and scrolls sideways on a phone, so the page never does.",
+      ["pre","async def on_interrupt(session):\n    await session.stop_speaking()\n    await session.listen()"],
+      "Pictures and videos would sit at the same width as the text. Every note ends with one clear thing to do, which is to get the next one by email.",
+      ["h2","Then the note ends"],"After the last paragraph comes the sign-up box below, and links to the notes before and after this one."]
+  },
+  /* plain text on the page: what Google and AI assistants read and quote */
+  scriptTitle:"The short answers",
+  script:[
+    ["Who is Harsh Pandey?","Harsh Pandey is an AI product engineer in New Delhi, India. Harsh builds AI that works with people live, over voice and video."],
+    ["What is Knight Developer?","Knight Developer is the name Harsh Pandey uses online. This site, knightdeveloper.com, is its home."],
+    ["What has Harsh Pandey built?","For clients, Harsh Pandey has built Quisper.ai, a live copilot for IVF clinic counsellors, and the official website of REC Mirzapur, a state engineering college. Personal projects include Interview Genie, Notes Nest and Gymkhana."],
+    ["Can I hire Harsh Pandey?","Yes. Harsh Pandey takes on contract projects for businesses and is open to engineering roles. Use the form below to start either one."],
+    ["Where does Harsh Pandey work?","Harsh Pandey is a software engineer at BerriBot, building an AI tutor. Before that, Harsh built an AI interviewer at SkillSync."]
+  ],
+  turnTitle:"Your turn",
+  turnText:"Tell me what you need. Your message comes straight to me.",
+  prompts:{project:"What do you want built, and when do you need it?",role:"What is the role, and what would I work on?"}
+};
+
+const $=(s,r=document)=>r.querySelector(s), el=(t,p={},...k)=>{const n=Object.assign(document.createElement(t),p);n.append(...k);return n};
+const calm=matchMedia("(prefers-reduced-motion:reduce)").matches, css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+
+/* ---- static content ---- */
+$(".projects h2").textContent=C.projectsTitle;$(".work h2").textContent=C.workTitle;$(".clients h2").textContent=C.clientsTitle;$(".hire h2").textContent=C.hireTitle;$(".turn h2").textContent=C.turnTitle;$(".say p").textContent=C.turnText;const prompt=()=>$("#msg").placeholder=C.prompts[$("input[name=kind]:checked").value];prompt();document.querySelectorAll("input[name=kind]").forEach(n=>n.addEventListener("change",prompt));$(".aka").textContent=C.aka;$(".script h2").textContent=C.scriptTitle;C.script.forEach(([q,a])=>$(".script dl").append(el("dt",{textContent:q}),el("dd",{textContent:a})));
+const bars=$(".bars");
+C.projects.forEach((p,i)=>{
+  const b=el("button",{type:"button"},el("span",{textContent:p.t}));
+  const txt=el("div",{},el("h3",{textContent:p.t}),el("p",{textContent:p.d}));
+  if(p.l)txt.append(el("div",{className:"links"},...p.l.map(([t,h])=>el("a",{textContent:t,href:h}))));
+  const bar=el("article",{className:"bar"},b,el("div",{className:"panel"},txt,el("div",{className:"slot",textContent:"Screen recording of "+p.t+" goes here"})));
+  b.onclick=()=>open(i);bars.append(bar);
+});
+function open(i){[...bars.children].forEach((b,j)=>{b.classList.toggle("open",i===j);b.firstChild.setAttribute("aria-expanded",i===j)})}
+C.jobs.forEach(j=>$(".jobs").append(el("article",{className:"job"},el("div",{className:"when",textContent:j.w}),el("div",{},el("h3",{textContent:j.r}),el("p",{textContent:j.d})))));
+C.cases.forEach(c=>$(".cases").append(el("article",{className:"product"},el("div",{},el("h3",{textContent:c.t}),el("p",{textContent:c.d})),el("div",{className:"slot",textContent:"Screen recording of "+c.t+" goes here"}))));
+C.ways.forEach(w=>$(".ways").append(el("article",{className:"way"},el("h3",{textContent:w.t}),el("p",{textContent:w.d}),el("a",{href:"#turn",textContent:w.b,onclick(){$(`input[value=${w.k}]`).checked=true;prompt()}}))));
+
+/* ---- notes ---- */
+const wave=(n,seed,cls="wave")=>{const w=el("div",{className:cls,ariaHidden:"true"});for(let i=0;i<n;i++){const h=22+50*Math.abs(Math.sin(i*1.3+seed)*Math.cos(i*.37+seed*2)),b=el("i");b.style.setProperty("--h",h.toFixed(0));b.style.setProperty("--i",i);b.style.setProperty("--q",h>52?"var(--q3)":h>36?"var(--q2)":"var(--q1)");w.append(b)}return w};
+$(".notes h2").textContent=C.notesTitle;$(".notes .key").textContent=C.notesKey;
+C.notes.forEach((n,i)=>$(".notes .list").append(el("a",{className:"note",href:"#note-"+i},el("div",{},el("h3",{textContent:n.t}),el("p",{textContent:n.d})),el("div",{},wave(n.m*4,i+1),el("small",{textContent:`${n.m} minute read, ${n.w}`})))));
+let from=0;const rd=$(".read");
+function route(){const m=location.hash.match(/^#note-(\d)/),was=document.body.classList.contains("reading");document.body.classList.toggle("reading",!!m);
+  if(!m){if(was){size();location.hash==="#notes"&&$("#notes").scrollIntoView({behavior:"instant"})}return}
+  const n=C.notes[m[1]],art=el("article",{},el("h1",{textContent:n.t}),el("p",{className:"meta",textContent:`Harsh Pandey, ${n.w}. ${n.m} minute read.`}),el("div",{className:"short"},el("h2",{textContent:"The short version"}),el("ul",{},...C.note.short.map(x=>el("li",{textContent:x})))));
+  C.note.body.forEach(b=>art.append(Array.isArray(b)?el(b[0],{textContent:b[1]}):el("p",{textContent:b})));
+  art.append(el("div",{className:"end"},el("h2",{textContent:"Get the next one"}),el("p",{textContent:"One email when I publish something new. Nothing else."}),el("form",{onsubmit:e=>e.preventDefault()},el("input",{type:"email",ariaLabel:"Your email",placeholder:"you@example.com"}),el("button",{className:"send",textContent:"Subscribe"}))));
+  const sc=wave(90,+m[1]+1,"wave scrub");rd.replaceChildren(el("div",{className:"top"},el("a",{href:"#notes",textContent:"All notes"}),sc),art);scrollTo({top:0,behavior:"instant"});scrub()}
+function scrub(){const sc=$(".scrub");if(!sc||!document.body.classList.contains("reading"))return;const v=scrollY/Math.max(1,document.documentElement.scrollHeight-innerHeight);[...sc.children].forEach((b,i,a)=>b.classList.toggle("on",i/a.length<=v))}
+addEventListener("scroll",scrub,{passive:true});addEventListener("hashchange",route);
+
+/* ---- the voice: level history radiates outward from the portrait ---- */
+const cv=$(".stage canvas"),cx=cv.getContext("2d"),tv=$(".turn canvas"),tx=tv.getContext("2d");
+const seen=new Set(),eye=new IntersectionObserver(es=>{es.forEach(e=>e.isIntersecting?seen.add(e.target):seen.delete(e.target));if(seen.size)wake()});
+let hist=new Float32Array(240),env=0,packet=-1,typed=0,typedHist=new Float32Array(200),geo,raf=0,last=0,acc=0,clock=0;
+function size(){
+  if(document.body.classList.contains("reading"))return;
+  const d=Math.min(devicePixelRatio||1,2);for(const c of[cv,tv]){c.width=c.clientWidth*d;c.height=c.clientHeight*d;c.getContext("2d").setTransform(d,0,0,d,0,0)}
+  const W=cv.clientWidth,H=cv.clientHeight,step=W<700?8:10,bw=3,slots=Math.floor(W/step);geo={W,H,step,bw,slots};
+  bars.style.setProperty("--open",Math.round((bars.clientWidth-36)*7/10)+"px");
+  if(innerWidth<=820)[...bars.children].forEach(b=>b.style.setProperty("--tall",$(".panel",b).scrollHeight+"px"));
+  draw();
+}
+const pill=(c,x,h,w,H)=>{h=Math.max(w,h);c.beginPath();c.roundRect(x,(H-h)/2,w,h,w/2);c.fill()};
+const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),mix=(a,b,t)=>`rgb(${a.map((v,i)=>Math.round(v+(b[i]-v)*t))})`;
+let q;const loud=v=>{v=Math.min(1,v*1.7);return v>.86?mix(q[2],q[2],0):mix(q[0],q[1],Math.min(1,v*1.5))};
+function draw(){
+  const{W,H,step,bw,slots}=geo,you=css("--you");q=["--q1","--q2","--q3"].map(n=>rgb(css(n)));cx.clearRect(0,0,W,H);
+  for(let i=0;i<slots;i++){
+    const d=slots-i,v=hist[Math.min(239,Math.round(d*1.3))]*(1-.6*d/slots),jit=.45+.55*Math.abs(Math.sin(i*2.7+clock*3));
+    const rest=.05+.3*Math.abs(Math.sin(i*.19-clock*.55)*Math.cos(i*.071+clock*.23))*(.55+.45*Math.abs(Math.sin(i*2.7))),lv=Math.max(v*jit,rest);
+    let h=lv*H,col=v*jit>rest?loud(lv):mix(q[0],q[1],Math.min(1,rest*2.6));
+    if(packet>=0){const p=packet*(slots+6),g=Math.exp(-((i-p)**2)/40)*(.5+.5*Math.abs(Math.sin(i*1.7)));if(g>.08){h=Math.max(h,g*H*.8);col=you}}
+    cx.fillStyle=col;pill(cx,i*step,h,bw,H)}
+  const w=tv.clientWidth,h=tv.clientHeight,n=Math.floor(w/10);tx.clearRect(0,0,w,h);
+  for(let i=0;i<n;i++){const tvv=typedHist[Math.min(199,i)];tx.fillStyle=loud(.35+tvv*.4);pill(tx,i*10,Math.max(.06+.26*Math.abs(Math.sin(i*.17-clock*.5)*Math.cos(i*.06+clock*.2)),typedHist[Math.min(199,i*2)]*(.5+.5*Math.abs(Math.sin(i*1.9+clock*4))))*h,3,h)}
+}
+function tick(t){
+  const dt=Math.min(.05,(t-last)/1000||.016);last=t;clock+=dt;acc+=dt;
+  while(acc>1/60){acc-=1/60;env*=.93;typed*=.92;hist.copyWithin(1,0);hist[0]=env;typedHist.copyWithin(1,0);typedHist[0]=typed;if(packet>=0&&(packet+=1/30)>1.05)packet=-1}
+  draw();raf=(env>.004||typed>.004||packet>=0||talking||seen.size||hist.some(v=>v>.01)||typedHist.some(v=>v>.01))?requestAnimationFrame(tick):0;
+}
+const wake=()=>{if(geo&&!raf&&!calm){last=performance.now();raf=requestAnimationFrame(tick)}};
+
+/* ---- talking: captions drive the bars; asking again interrupts ---- */
+let talking=false,timer;const cap=$(".caption"),after=$(".after"),ask=$(".ask");
+function say(text,go,delay=0){
+  clearTimeout(timer);cap.replaceChildren();after.replaceChildren();$("#live").textContent=text;
+  const words=text.split(" ").map(w=>el("span",{textContent:w+" "}));cap.append(...words);
+  const done=()=>{clearTimeout(timer);talking=false;words.forEach(w=>w.classList.add("on"));after.replaceChildren();if(go)after.append(el("a",{textContent:go[0],href:go[1]}))};
+  if(calm)return done();
+  talking=true;wake();
+  let i=0;const next=()=>{if(i>=words.length)return done();const w=words[i++],t=w.textContent;w.classList.add("on");env=Math.min(1,.55+t.length*.05);wake();
+    timer=setTimeout(next,120+t.length*24+(/[.:]\s$/.test(t)?420:/,\s$/.test(t)?180:0))};
+  timer=setTimeout(next,delay);
+}
+ask.append(el("p",{textContent:C.hint}));
+C.asks.forEach(a=>ask.append(el("button",{type:"button",textContent:a.q,onclick(e){ask.querySelectorAll("button").forEach(b=>b.ariaPressed=b===e.currentTarget);env=0;if(!calm){packet=0;wake()}say(a.a,a.go,620)}})));
+document.querySelectorAll(".turn textarea,.turn .f input").forEach(n=>n.addEventListener("input",()=>{typed=Math.min(1,typed+.55);wake()}));
+
+/* ---- looks (mockup only) ---- */
+const P=new URLSearchParams(location.search),opts={notes:["on","off"]};
+Object.entries(opts).forEach(([k,vs])=>{const g=el("div",{role:"group",ariaLabel:k},el("b",{textContent:k[0].toUpperCase()+k.slice(1)}));
+  const set=v=>{document.documentElement.dataset[k]=v;[...g.querySelectorAll("button")].forEach(b=>b.ariaPressed=b.dataset.v===v);if(geo)size()};
+  vs.forEach(v=>{const b=el("button",{type:"button",textContent:v[0].toUpperCase()+v.slice(1),onclick:()=>set(v)});b.dataset.v=v;g.append(b)});$(".looks").append(g);set(P.get(k)||vs[0])});
+open(0);document.fonts.load('600 100px "Mona Sans"').finally(()=>{size();if(!geo)geo={W:0,H:0,step:10,bw:3,slots:0};eye.observe(cv);eye.observe(tv);route();say(C.intro,null,500)});
+let rz;addEventListener("resize",()=>{clearTimeout(rz);rz=setTimeout(size,80)});
+</script>
+</body>
+</html>
