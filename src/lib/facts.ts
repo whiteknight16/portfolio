@@ -5,27 +5,33 @@
  * /llms-full.txt.
  */
 
-import { format, parseISO } from "date-fns";
 import { brand } from "./config.ts";
 import {
   fillYears,
   formatExperienceYears,
   indefiniteArticle,
-  naturalList,
+  monthYear,
   stripEmphasis,
 } from "./format.ts";
 import { urlHost } from "./note-view.ts";
 import { socialLinks } from "./socials.ts";
 import type { Experience, Profile, Project } from "./types.ts";
-import { splitProjects } from "./work-view.ts";
+import { jobs, splitProjects } from "./work-view.ts";
 
 const MAX_BUILT = 4;
-const MONTH_YEAR = "MMM yyyy";
 
 /** One value in a fact row; `href` is site-relative (`/notes`) or absolute (a social profile). */
 export type FactItem = { text: string; href?: string };
 export type QuickFact = { label: string; items: FactItem[] };
 export type QA = { question: string; answer: string };
+/** A piece of an answer. `plain` replaces `text` where a link can't be clicked, so the address is spelled out. */
+export type AnswerPart = FactItem & { plain?: string };
+/** An answer for the page (`parts`, with links) and as plain text for search and AI assistants (`answer`). */
+export type LinkedQA = QA & { parts: AnswerPart[] };
+
+/** "A, B and C" with every item kept linkable. */
+const listParts = (items: AnswerPart[]): AnswerPart[] =>
+  items.flatMap((item, i) => (i === 0 ? [item] : [{ text: i === items.length - 1 ? " and " : ", " }, item]));
 
 /** Profile text with `{years}` filled and `*` markers removed, trimmed; `""` when blank. */
 const clean = (text: string | null | undefined, years: string | null) =>
@@ -63,7 +69,7 @@ export function buildQuickFacts(args: {
     [
       "Shipping AI since",
       start
-        ? [{ text: [format(parseISO(start), MONTH_YEAR), years && `${years} years`].filter(Boolean).join(", ") }]
+        ? [{ text: [monthYear(start), years && `${years} years`].filter(Boolean).join(", ") }]
         : [],
     ],
     ["Currently", building ? [{ text: `Building ${building}` }] : []],
@@ -82,8 +88,8 @@ export function buildQuickFacts(args: {
 
 /**
  * The "In brief" questions and answers, written to be quoted on their own:
- * the name instead of pronouns, absolute URLs, and a Q&A left out when its
- * data is missing.
+ * the name instead of pronouns, absolute URLs in the plain text, and a Q&A
+ * left out when its data is missing.
  */
 export function buildInBrief(args: {
   siteUrl: string;
@@ -92,62 +98,93 @@ export function buildInBrief(args: {
   experiences: Experience[];
   noteCount: number;
   now?: Date;
-}): QA[] {
+}): LinkedQA[] {
   const { siteUrl, profile, projects, experiences, noteCount, now = new Date() } = args;
   const { years, name, handle, title, location } = who(profile, now);
   const host = urlHost(siteUrl) ?? siteUrl;
-  const socials = socialLinks(profile?.socials);
-  const hasLinkedIn = socials.some((s) => s.key === "linkedin");
-  const job = experiences.find((e) => e.is_current);
+  const socials = socialLinks(profile?.socials).filter((s) => s.key !== "website");
+  const linkedIn = socials.find((s) => s.key === "linkedin");
+  const roles = jobs(experiences).find(([latest]) => latest.is_current) ?? [];
+  const job = roles[0];
+  const firstRole = roles.at(-1);
   const { client, personal } = splitProjects(projects);
-  const titles = (list: Project[]) => naturalList(list.slice(0, MAX_BUILT).map((p) => p.title));
-  const qas: QA[] = [];
+  const titles = (list: Project[]) =>
+    listParts(list.slice(0, MAX_BUILT).map((p) => ({ text: p.title, href: `/projects/${p.slug}` })));
+  const qas: { question: string; parts: AnswerPart[] }[] = [];
 
   if (title) {
     qas.push({
       question: `Who is ${name}?`,
-      answer:
-        `${name} is ${indefiniteArticle(title)} ${title}${location ? ` based in ${location}` : ""}, known online as ${handle}. ` +
-        (years
-          ? `${name} builds AI products and has spent the last ${years} years shipping them to production.`
-          : `${name} builds AI products.`),
+      parts: [
+        {
+          text:
+            `${name} is ${indefiniteArticle(title)} ${title}${location ? ` based in ${location}` : ""}, known online as ${handle}. ` +
+            (years
+              ? `${name} builds AI products and has spent the last ${years} years shipping them to production.`
+              : `${name} builds AI products.`),
+        },
+      ],
     });
   }
   qas.push({
     question: `What is ${handle}?`,
-    answer: `${handle} is the online handle of ${name}, used on ${host}${socials.length ? ` and across ${name}'s social profiles` : ""}.`,
+    parts: [
+      { text: `${handle} is the online handle of ${name}, used on ` },
+      ...listParts([{ text: host }, ...socials.map(({ label, href }) => ({ text: label, href }))]),
+      { text: "." },
+    ],
   });
   if (projects.length) {
     qas.push({
       question: `What has ${name} built?`,
-      answer: [
-        client.length && `For clients, ${name} has built ${titles(client)}.`,
-        personal.length && `Personal projects include ${titles(personal)}.`,
-        `See all projects at ${siteUrl}/projects.`,
-      ]
-        .filter(Boolean)
-        .join(" "),
+      parts: [
+        ...(client.length ? [{ text: `For clients, ${name} has built ` }, ...titles(client), { text: ". " }] : []),
+        ...(personal.length ? [{ text: "Personal projects include " }, ...titles(personal), { text: ". " }] : []),
+        { text: "See all projects", href: "/projects", plain: `See all projects at ${siteUrl}/projects` },
+        { text: "." },
+      ],
     });
   }
   if (job) {
+    const since =
+      firstRole && firstRole !== job
+        ? `, after joining as ${firstRole.role} in ${monthYear(firstRole.start_date)} and being promoted in ${monthYear(job.start_date)}.`
+        : ` (since ${monthYear(job.start_date)}).`;
     qas.push({
       question: `Where does ${name} work?`,
-      answer: `${name} works as ${job.role} at ${job.company} (since ${format(parseISO(job.start_date), MONTH_YEAR)}).`,
+      parts: [
+        { text: `${name} works as ` },
+        { text: `${job.role} at ${job.company}`, href: "/about#work" },
+        { text: since },
+      ],
     });
   }
   qas.push({
     question: `Can I hire ${name}?`,
-    answer: `Yes. ${name} takes on contract projects for businesses and is open to engineering roles. Both start with a message at ${siteUrl}/#contact.`,
+    parts: [
+      { text: `Yes. ${name} takes on contract projects for businesses and is open to engineering roles. Both start with ` },
+      // Every page with these answers ends with the contact form.
+      { text: "a message", href: "#contact", plain: `a message at ${siteUrl}/#contact` },
+      { text: "." },
+    ],
   });
   if (noteCount > 0) {
     qas.push({
       question: `Where does ${name} write?`,
-      answer: `${name} writes notes at ${siteUrl}/notes (${noteCount} so far)${hasLinkedIn ? " and shares them on LinkedIn" : ""}. New notes can be received by email.`,
+      parts: [
+        { text: `${name} writes ` },
+        { text: "notes", href: "/notes", plain: `notes at ${siteUrl}/notes` },
+        { text: ` (${noteCount} so far)` },
+        ...(linkedIn ? [{ text: " and shares them on " }, { text: "LinkedIn", href: linkedIn.href }] : []),
+        { text: ". New notes can be received by email." },
+      ],
     });
   }
 
-  return qas.map(({ question, answer }) => ({
-    question: stripEmphasis(fillYears(question, years)),
-    answer: stripEmphasis(fillYears(answer, years)),
+  const tidy = (text: string) => stripEmphasis(fillYears(text, years));
+  return qas.map(({ question, parts }) => ({
+    question: tidy(question),
+    answer: tidy(parts.map((part) => part.plain ?? part.text).join("")),
+    parts: parts.map(({ text, href }) => (href ? { text: tidy(text), href } : { text: tidy(text) })),
   }));
 }

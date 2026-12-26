@@ -16,7 +16,7 @@ import { htmlToMarkdown } from "./html-text.ts";
 import { noteUpdatedDate, safeHttpUrl, sourceCard, tldrLines } from "./note-view.ts";
 import type { Experience, Post, Profile, Project } from "./types.ts";
 import { sitePortrait } from "./config.ts";
-import { projectKind } from "./work-view.ts";
+import { jobs, projectKind } from "./work-view.ts";
 
 const DEFAULT_HANDLE = "Knight Developer";
 const SOCIAL_ORDER = ["linkedin", "github", "youtube", "instagram", "twitter", "website"] as const;
@@ -326,11 +326,14 @@ export function buildLlmsFullTxt(args: {
   }
 
   if (experiences.length) {
-    const roles = experiences.map((exp) =>
-      lines(
-        `### ${exp.role} · ${exp.company}`,
-        [dateRange(exp.start_date, exp.end_date, exp.is_current), exp.location?.trim()].filter(Boolean).join(" · "),
-        ...exp.highlights.map((h) => `- ${clean(h, years)}`),
+    const roles = jobs(experiences).flatMap((job) =>
+      job.map((exp, i) =>
+        lines(
+          `### ${exp.role} · ${exp.company}`,
+          [dateRange(exp.start_date, exp.end_date, exp.is_current), exp.location?.trim()].filter(Boolean).join(" · "),
+          ...(job[i + 1] ? [`Promoted from ${job[i + 1].role}`] : []),
+          ...exp.highlights.map((h) => `- ${clean(h, years)}`),
+        ),
       ),
     );
     sections.push(["## Work", ...roles].join("\n\n"));

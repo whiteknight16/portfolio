@@ -28,6 +28,9 @@ export function readingMinutes(html: string): number {
 
 const MONTH_YEAR = "MMM yyyy";
 
+/** "2026-06-01" as "Jun 2026". */
+export const monthYear = (date: string): string => format(parseISO(date), MONTH_YEAR);
+
 /** Format a start/end date pair as "Mar 2025 – Present" or "Mar 2024 – Aug 2024". */
 export function dateRange(start: string, end: string | null, isCurrent: boolean): string {
   // parseISO (not `new Date()`) so date-only strings like "2025-03-01" are read

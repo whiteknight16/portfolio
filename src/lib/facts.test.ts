@@ -126,6 +126,9 @@ test("quick facts fall back to the brand name and handle without a profile", () 
   );
 });
 
+/** What search and AI assistants read. */
+const plain = (qas: ReturnType<typeof buildInBrief>) => qas.map(({ question, answer }) => ({ question, answer }));
+
 const args = {
   siteUrl: S,
   profile,
@@ -136,7 +139,7 @@ const args = {
 };
 
 test("in brief: the six Q&As, templated from the data", () => {
-  assert.deepEqual(buildInBrief(args), [
+  assert.deepEqual(plain(buildInBrief(args)), [
     {
       question: "Who is Harsh Pandey?",
       answer:
@@ -145,7 +148,7 @@ test("in brief: the six Q&As, templated from the data", () => {
     {
       question: "What is Knight Developer?",
       answer:
-        "Knight Developer is the online handle of Harsh Pandey, used on k.dev and across Harsh Pandey's social profiles.",
+        "Knight Developer is the online handle of Harsh Pandey, used on k.dev, GitHub and LinkedIn.",
     },
     {
       question: "What has Harsh Pandey built?",
@@ -177,7 +180,7 @@ test("in brief drops what the data doesn't support", () => {
     experiences: [pastJob],
     noteCount: 0,
   });
-  assert.deepEqual(qas, [
+  assert.deepEqual(plain(qas), [
     {
       question: "Who is Harsh Pandey?",
       answer:
@@ -228,5 +231,33 @@ test("in brief: client work is named apart from personal projects", () => {
   assert.equal(
     answer([client]),
     "For clients, Harsh Pandey has built Quisper.ai. See all projects at https://www.k.dev/projects.",
+  );
+});
+
+test("in brief: on the page, projects, profiles, the job and the contact form are links, and no address is spelled out", () => {
+  const qas = buildInBrief(args);
+  const links = qas.flatMap((qa) => qa.parts.filter((part) => part.href).map((part) => [part.text, part.href]));
+  assert.deepEqual(links, [
+    ["GitHub", GH],
+    ["LinkedIn", LI],
+    ["Project 1", "/projects/project-1"],
+    ["Project 2", "/projects/project-2"],
+    ["Project 3", "/projects/project-3"],
+    ["Project 4", "/projects/project-4"],
+    ["See all projects", "/projects"],
+    ["AI Engineer at BerriBot", "/about#work"],
+    ["a message", "#contact"],
+    ["notes", "/notes"],
+    ["LinkedIn", LI],
+  ]);
+  for (const { parts } of qas) assert.ok(!parts.some((part) => part.text.includes("http")));
+});
+
+test("in brief: a promotion is one job", () => {
+  const joined = { ...job, id: "j0", role: "Full Stack Engineer", is_current: false, end_date: "2026-06-01", start_date: "2026-03-01" };
+  const lead = { ...job, id: "j1", role: "Team Lead", start_date: "2026-06-01" };
+  assert.equal(
+    buildInBrief({ ...args, experiences: [lead, joined] }).find((qa) => qa.question.includes("work?"))?.answer,
+    "Harsh Pandey works as Team Lead at BerriBot, after joining as Full Stack Engineer in Mar 2026 and being promoted in Jun 2026.",
   );
 });

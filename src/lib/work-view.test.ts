@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { newestFirst, notesVisible, projectKind, splitProjects } from "./work-view.ts";
+import { jobs, newestFirst, notesVisible, projectKind, splitProjects } from "./work-view.ts";
 
 const p = (slug: string, extra: object = {}) => ({ slug, featured: false, sort_order: 0, ...extra });
 
@@ -35,4 +35,21 @@ test("notesVisible needs the section on and at least one published note", () => 
   assert.equal(notesVisible(["projects", "blog"], 1), true);
   assert.equal(notesVisible(["projects", "blog"], 0), false);
   assert.equal(notesVisible(["projects"], 5), false);
+});
+
+test("jobs: a new role at the same company is one job; coming back after a gap is another", () => {
+  const role = (name: string, company: string, start_date: string, end_date: string | null) => ({
+    name,
+    company,
+    start_date,
+    end_date,
+    is_current: end_date === null,
+  });
+  const grouped = jobs([
+    role("intern", "Acme", "2020-01-01", "2020-06-30"),
+    role("engineer", "Berribot", "2026-03-01", "2026-06-01"),
+    role("lead", "Berribot ", "2026-06-01", null),
+    role("senior", "Acme", "2022-01-01", "2023-01-01"),
+  ]);
+  assert.deepEqual(grouped.map((job) => job.map((r) => r.name)), [["lead", "engineer"], ["senior"], ["intern"]]);
 });

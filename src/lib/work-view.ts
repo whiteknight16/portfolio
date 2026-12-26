@@ -23,6 +23,27 @@ export function newestFirst<T extends Pick<Experience, "start_date" | "is_curren
   );
 }
 
+/** Longest gap between two roles that still counts as staying at the company. */
+const SAME_JOB_GAP_DAYS = 45;
+
+/**
+ * Jobs, newest first, each as its roles from latest to first. A new role at the
+ * same company is a promotion, not a new job; coming back after a gap is a new job.
+ */
+export function jobs<T extends Pick<Experience, "company" | "start_date" | "end_date" | "is_current">>(experiences: T[]): T[][] {
+  const grouped: T[][] = [];
+  for (const role of newestFirst(experiences)) {
+    const later = grouped.at(-1)?.at(-1);
+    const stayed =
+      later !== undefined &&
+      later.company.trim().toLowerCase() === role.company.trim().toLowerCase() &&
+      (role.end_date === null || Date.parse(later.start_date) - Date.parse(role.end_date) <= SAME_JOB_GAP_DAYS * 86_400_000);
+    if (stayed) grouped.at(-1)!.push(role);
+    else grouped.push([role]);
+  }
+  return grouped;
+}
+
 /** Notes is linked and listed only when its section is on and a note is published. */
 export function notesVisible(enabledKeys: readonly SiteSection["key"][], noteCount: number): boolean {
   return enabledKeys.includes("blog") && noteCount > 0;

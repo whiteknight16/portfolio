@@ -13,7 +13,7 @@ export type VoiceAnswer = {
 
 export const VOICE_ANSWERS: VoiceAnswer[] = [
   {
-    question: "Who are you?",
+    question: "Who I am",
     answer:
       "I'm Harsh, an AI product engineer in Delhi. I take over jobs a person used to do, end to end, with AI that speaks and listens while it works.",
     link: { label: "More about me", href: "/about" },

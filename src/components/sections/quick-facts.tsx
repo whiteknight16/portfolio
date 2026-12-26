@@ -1,26 +1,7 @@
-import Link from "next/link";
 import { Container } from "@/components/public/container";
+import { FactValue } from "@/components/public/fact-value";
 import { SectionHeading } from "@/components/sections/section-heading";
-import type { FactItem, QuickFact } from "@/lib/facts";
-
-const LINK =
-  "focus-ring rounded-sm underline underline-offset-4";
-
-function FactValue({ item }: { item: FactItem }) {
-  if (!item.href) return <>{item.text}</>;
-  if (item.href.startsWith("/")) {
-    return (
-      <Link href={item.href} className={LINK}>
-        {item.text}
-      </Link>
-    );
-  }
-  return (
-    <a href={item.href} target="_blank" rel="noopener noreferrer" className={LINK}>
-      {item.text}
-    </a>
-  );
-}
+import type { QuickFact } from "@/lib/facts";
 
 /**
  * About-page "Quick facts" (`#facts`): the profile's key facts as a
