@@ -253,11 +253,11 @@ test("in brief: on the page, projects, profiles, the job and the contact form ar
   for (const { parts } of qas) assert.ok(!parts.some((part) => part.text.includes("http")));
 });
 
-test("in brief: a promotion is one job", () => {
+test("in brief: two roles in a row at a company read as one job", () => {
   const joined = { ...job, id: "j0", role: "Full Stack Engineer", is_current: false, end_date: "2026-06-01", start_date: "2026-03-01" };
   const lead = { ...job, id: "j1", role: "Team Lead", start_date: "2026-06-01" };
   assert.equal(
     buildInBrief({ ...args, experiences: [lead, joined] }).find((qa) => qa.question.includes("work?"))?.answer,
-    "Harsh Pandey works as Team Lead at BerriBot, after joining as Full Stack Engineer in Mar 2026 and being promoted in Jun 2026.",
+    "Harsh Pandey works as Team Lead at BerriBot (since Mar 2026).",
   );
 });

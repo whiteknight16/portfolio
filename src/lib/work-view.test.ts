@@ -37,19 +37,22 @@ test("notesVisible needs the section on and at least one published note", () => 
   assert.equal(notesVisible(["projects"], 5), false);
 });
 
-test("jobs: a new role at the same company is one job; coming back after a gap is another", () => {
-  const role = (name: string, company: string, start_date: string, end_date: string | null) => ({
-    name,
+test("jobs: roles in a row at one company are one job; coming back after a gap is another", () => {
+  const role = (role: string, company: string, start_date: string, end_date: string | null) => ({
+    role,
     company,
     start_date,
     end_date,
     is_current: end_date === null,
+    highlights: [`${role} work`],
   });
-  const grouped = jobs([
-    role("intern", "Acme", "2020-01-01", "2020-06-30"),
-    role("engineer", "Berribot", "2026-03-01", "2026-06-01"),
-    role("lead", "Berribot ", "2026-06-01", null),
-    role("senior", "Acme", "2022-01-01", "2023-01-01"),
+  const lead = role("lead", "Berribot ", "2026-06-01", null);
+  const senior = role("senior", "Acme", "2022-01-01", "2023-01-01");
+  const intern = role("intern", "Acme", "2020-01-01", "2020-06-30");
+  assert.deepEqual(jobs([intern, role("engineer", "Berribot", "2026-03-01", "2026-06-01"), lead, senior]), [
+    { ...lead, start_date: "2026-03-01", highlights: ["lead work", "engineer work"] },
+    senior,
+    intern,
   ]);
-  assert.deepEqual(grouped.map((job) => job.map((r) => r.name)), [["lead", "engineer"], ["senior"], ["intern"]]);
+  assert.deepEqual(lead.highlights, ["lead work"]);
 });

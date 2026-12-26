@@ -104,9 +104,7 @@ export function buildInBrief(args: {
   const host = urlHost(siteUrl) ?? siteUrl;
   const socials = socialLinks(profile?.socials).filter((s) => s.key !== "website");
   const linkedIn = socials.find((s) => s.key === "linkedin");
-  const roles = jobs(experiences).find(([latest]) => latest.is_current) ?? [];
-  const job = roles[0];
-  const firstRole = roles.at(-1);
+  const job = jobs(experiences).find((e) => e.is_current);
   const { client, personal } = splitProjects(projects);
   const titles = (list: Project[]) =>
     listParts(list.slice(0, MAX_BUILT).map((p) => ({ text: p.title, href: `/projects/${p.slug}` })));
@@ -146,16 +144,12 @@ export function buildInBrief(args: {
     });
   }
   if (job) {
-    const since =
-      firstRole && firstRole !== job
-        ? `, after joining as ${firstRole.role} in ${monthYear(firstRole.start_date)} and being promoted in ${monthYear(job.start_date)}.`
-        : ` (since ${monthYear(job.start_date)}).`;
     qas.push({
       question: `Where does ${name} work?`,
       parts: [
         { text: `${name} works as ` },
         { text: `${job.role} at ${job.company}`, href: "/about#work" },
-        { text: since },
+        { text: ` (since ${monthYear(job.start_date)}).` },
       ],
     });
   }
