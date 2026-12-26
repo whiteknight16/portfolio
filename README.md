@@ -114,7 +114,7 @@ they live in `src/lib/voice-copy.ts`.
 2. From the dashboard you can manage:
    - **Profile** — name, headline, tagline, bio, Now card, highlights,
      socials, résumé URL. (The photos are
-     `public/harsh-pandey-explaining.webp` and the face crop
+     `public/harsh-pandey-at-event.webp` and the face crop
      `public/harsh-pandey.webp`; share images use the JPEGs in
      `src/assets/og/`.)
    - **Sections** — toggle homepage sections on/off and reorder them.

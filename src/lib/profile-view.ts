@@ -36,7 +36,7 @@ export function nowRows(profile: Profile | null): { key: (typeof NOW_KEYS)[numbe
 }
 
 /** The fields a `ProjectCard` renders: what the card needs instead of the whole row. */
-export type ProjectCardData = Pick<Project, "id" | "slug" | "title" | "summary" | "tags">;
+export type ProjectCardData = Pick<Project, "id" | "slug" | "title" | "summary" | "tags" | "cover_image_url">;
 
 /** A project trimmed to `ProjectCardData` (no case-study HTML). */
 export function projectCardData(project: Project): ProjectCardData {
@@ -46,5 +46,6 @@ export function projectCardData(project: Project): ProjectCardData {
     title: project.title,
     summary: project.summary,
     tags: project.tags,
+    cover_image_url: project.cover_image_url,
   };
 }

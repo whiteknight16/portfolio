@@ -14,7 +14,7 @@ export const brand = {
 
 /** The main photo: Harsh explaining something to another person, so it always shows both of them. */
 export const sitePhoto = {
-  src: "/harsh-pandey-explaining.webp",
+  src: "/harsh-pandey-at-event.webp",
   width: 1600,
   height: 1229,
   alt: "Harsh Pandey, laptop in hand, explaining something to a person at an event",

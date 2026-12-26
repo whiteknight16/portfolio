@@ -84,5 +84,6 @@ test("projectCardData keeps only what a project card renders", () => {
     title: "Interview Genie",
     summary: "Mock interviews.",
     tags: ["ai"],
+    cover_image_url: "https://cdn.example/c.png",
   });
 });

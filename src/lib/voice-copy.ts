@@ -11,8 +11,6 @@ export type VoiceAnswer = {
   link?: { label: string; href: string };
 };
 
-export const ASK_HINT = "Ask me something. You can interrupt.";
-
 export const VOICE_ANSWERS: VoiceAnswer[] = [
   {
     question: "Who are you?",

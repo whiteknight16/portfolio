@@ -88,7 +88,8 @@ export function OwnProjects({ projects, id }: { projects: OwnProject[]; id?: str
                           title={project.title}
                           recording={project.recording_url ?? null}
                           cover={project.cover_image_url}
-                          sizes="(min-width: 1024px) 35vw, 90vw"
+                          sizes="(min-width: 1024px) 40vw, 90vw"
+                          eager
                           className="min-h-44 lg:aspect-[16/10] lg:min-h-0 lg:self-center"
                         />
                       ) : null}

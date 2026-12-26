@@ -7,7 +7,7 @@ import { Container } from "@/components/public/container";
 import { Waveform, type WaveformHandle } from "@/components/voice/waveform";
 import { sitePhoto } from "@/lib/config";
 import { captionTimings, wordLevel } from "@/lib/voice";
-import { ASK_HINT, VOICE_ANSWERS } from "@/lib/voice-copy";
+import { VOICE_ANSWERS } from "@/lib/voice-copy";
 import { cn } from "@/lib/utils";
 
 /** Time for a question to cross the wave before the answer starts. */
@@ -105,7 +105,6 @@ export function Hero({ name, aka, intro }: HeroProps) {
           </div>
 
           <div role="group" aria-label="Ask Harsh a question" className="flex flex-wrap content-start gap-2.5 md:justify-end">
-            <p className="w-full md:text-right">{ASK_HINT}</p>
             {VOICE_ANSWERS.map(({ question }, i) => (
               <button
                 key={question}
