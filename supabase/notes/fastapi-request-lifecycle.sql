@@ -3,10 +3,8 @@
 -- https://www.knightdeveloper.com/note-images/fastapi-request-lifecycle.webp
 --
 -- Publishes the note and turns on the Notes section of the site.
+-- The article body is base64 so the SQL editor can't split it. Edit the text in the admin.
 -- Safe to run twice: if the note already exists, it is left as it is.
-
-begin;
-
 insert into public.posts (
   title, slug, excerpt, content, cover_image_url, tags, tldr,
   status, reading_minutes, published_at
@@ -14,112 +12,7 @@ insert into public.posts (
   'What happens before your FastAPI function runs',
   'fastapi-request-lifecycle',
   'Every request goes through five layers before it reaches your code. Here is the order, and a small app that proves it.',
-  $note$<p>A FastAPI endpoint looks like one small function. You write it, you add a type or two, and it works. But by the time your first line runs, the request has already been through five other layers, and any of them could have sent it back.</p>
-<p>Knowing the order of those layers is what makes a strange 422, or a log line that never shows up, easy to explain. So here is the whole trip, and a small app that proves it.</p>
-<h2>The whole trip</h2>
-<ol>
-<li><strong>Uvicorn</strong> receives the raw bytes and turns them into something Python can read.</li>
-<li><strong>Middleware</strong> gets the request, before anyone knows which endpoint it is for.</li>
-<li><strong>The router</strong> matches the path and method to one of your endpoints.</li>
-<li><strong>Dependencies</strong> run: the current user, a database session, whatever you put in <code>Depends()</code>.</li>
-<li><strong>Pydantic</strong> checks the request body against your model.</li>
-<li><strong>Your function</strong> finally runs.</li>
-<li><strong>Pydantic</strong> checks what you returned.</li>
-<li><strong>Middleware</strong> gets a second turn, this time with the response.</li>
-<li><strong>Uvicorn</strong> turns the response back into bytes and sends it.</li>
-</ol>
-<p>In, through the layers, and back out. Now let's go through them properly.</p>
-<h2>Uvicorn speaks HTTP so your app doesn't have to</h2>
-<p>What arrives over the network is only bytes. Uvicorn reads them, works out the method, path and headers, and calls your app in a standard format called ASGI. FastAPI never touches the network itself. That is why you start your app with a server, and why you can swap Uvicorn for another ASGI server without changing your code.</p>
-<h2>Middleware runs before the route is known</h2>
-<p>It is easy to imagine the route being matched first and middleware running after. It is the other way round. Middleware wraps the whole app, router included.</p>
-<p>This has two useful results. Your middleware sees every request, even one for a URL that doesn't exist, so it is the right place for request logs and timing. And on the way in it can't ask "which endpoint is this?", because nobody has decided yet.</p>
-<p>If you have more than one, the last one you add is the outermost. It sees the request first and the response last.</p>
-<h2>The router picks your endpoint</h2>
-<p>This part comes from Starlette, the toolkit FastAPI is built on. It compares the path and method with your endpoints. If no path matches, the answer is a 404. If the path exists but the method is wrong, it is a 405. Either way the request turns around here, and your endpoint and its dependencies never run.</p>
-<h2>Dependencies first, then the body check</h2>
-<p>FastAPI reads the body, runs everything in <code>Depends()</code>, and then has Pydantic check the body against your model.</p>
-<p>The order matters. If your login check is a dependency and it raises a 401, the caller gets the 401 even if their body was also wrong. It also means a request with a bad body has already run your dependencies by the time it is rejected. If one of them does something slow, you pay for it on bad requests too.</p>
-<p>If the body doesn't fit the model, the caller gets a 422 that says which field was wrong and why. Your function never sees it.</p>
-<h2>Your function, then one more check</h2>
-<p>Now your code runs, with a real user and a body you can trust.</p>
-<p>What you return is checked as well, if you set a <code>response_model</code> or a return type. Extra fields are dropped, so an internal value doesn't leak out by accident. If a required field is missing, the caller gets a 500 and not a 422, because this time the mistake is yours, not theirs.</p>
-<p>One exception: if you return a <code>Response</code> object yourself, such as <code>JSONResponse</code>, FastAPI sends it as it is and skips this check.</p>
-<h2>See it for yourself</h2>
-<p>This app prints a line at every layer we can reach.</p>
-<pre><code>from fastapi import Depends, FastAPI
-from pydantic import BaseModel, field_validator
-
-app = FastAPI()
-
-
-class OrderIn(BaseModel):
-    item: str
-    qty: int
-
-    @field_validator("qty")
-    @classmethod
-    def check(cls, value):
-        print("3. pydantic checks the input")
-        return value
-
-
-class OrderOut(BaseModel):
-    item: str
-    total: int
-
-    @field_validator("total")
-    @classmethod
-    def check(cls, value):
-        print("5. pydantic checks the output")
-        return value
-
-
-@app.middleware("http")
-async def trace(request, call_next):
-    print("1. middleware, going in. route =", request.scope.get("route"))
-    response = await call_next(request)
-    print("6. middleware, coming out. status =", response.status_code)
-    return response
-
-
-def get_user():
-    print("2. dependency")
-    return "harsh"
-
-
-@app.post("/orders", response_model=OrderOut)
-async def create_order(order: OrderIn, user: str = Depends(get_user)):
-    print("4. my function")
-    return {"item": order.item, "total": order.qty * 10, "our_cost": 4}</code></pre>
-<p>Send it a good order, <code>{"item": "pen", "qty": 3}</code>, and it prints:</p>
-<pre><code>1. middleware, going in. route = None
-2. dependency
-3. pydantic checks the input
-4. my function
-5. pydantic checks the output
-6. middleware, coming out. status = 200</code></pre>
-<p>Look at line 1: the route is <code>None</code>, because the router hasn't run yet. The caller gets <code>{"item":"pen","total":30}</code>. The <code>our_cost</code> field is gone.</p>
-<p>Now send <code>"three"</code> as the quantity:</p>
-<pre><code>1. middleware, going in. route = None
-2. dependency
-6. middleware, coming out. status = 422</code></pre>
-<p>The dependency ran and my function didn't. Pydantic turned it away before my own check on <code>qty</code> could print, because "three" isn't a number.</p>
-<p>And a URL that doesn't exist:</p>
-<pre><code>1. middleware, going in. route = None
-6. middleware, coming out. status = 404</code></pre>
-<p>Only the middleware noticed.</p>
-<h2>What to do with this</h2>
-<p>When a request goes wrong, the status code usually tells you how far it got:</p>
-<ul>
-<li><strong>404 or 405:</strong> it stopped at the router. Check the path, the method and the router prefix.</li>
-<li><strong>401 or 403:</strong> usually a dependency. Check your auth.</li>
-<li><strong>422:</strong> the input didn't match. Read the error, it names the field.</li>
-<li><strong>500:</strong> it probably reached your code. Check your function, and whether what it returns fits the response model.</li>
-</ul>
-<p>These are the usual meanings, since your own code can return any of these too. But they tell you where to look first.</p>
-<p>It also tells you where new code belongs. If it is for every request, use middleware. If it is for some endpoints, use a dependency. If it is about the shape of the data, put it in the model. What's left is your function, and it should be short.</p>
-<p><em>I ran this on FastAPI 0.169 with Pydantic 2.13.</em></p>$note$,
+  convert_from(decode('PHA+QSBGYXN0QVBJIGVuZHBvaW50IGxvb2tzIGxpa2Ugb25lIHNtYWxsIGZ1bmN0aW9uLiBZb3Ugd3JpdGUgaXQsIHlvdSBhZGQgYSB0eXBlIG9yIHR3bywgYW5kIGl0IHdvcmtzLiBCdXQgYnkgdGhlIHRpbWUgeW91ciBmaXJzdCBsaW5lIHJ1bnMsIHRoZSByZXF1ZXN0IGhhcyBhbHJlYWR5IGJlZW4gdGhyb3VnaCBmaXZlIG90aGVyIGxheWVycywgYW5kIGFueSBvZiB0aGVtIGNvdWxkIGhhdmUgc2VudCBpdCBiYWNrLjwvcD4KPHA+S25vd2luZyB0aGUgb3JkZXIgb2YgdGhvc2UgbGF5ZXJzIGlzIHdoYXQgbWFrZXMgYSBzdHJhbmdlIDQyMiwgb3IgYSBsb2cgbGluZSB0aGF0IG5ldmVyIHNob3dzIHVwLCBlYXN5IHRvIGV4cGxhaW4uIFNvIGhlcmUgaXMgdGhlIHdob2xlIHRyaXAsIGFuZCBhIHNtYWxsIGFwcCB0aGF0IHByb3ZlcyBpdC48L3A+CjxoMj5UaGUgd2hvbGUgdHJpcDwvaDI+CjxvbD4KPGxpPjxzdHJvbmc+VXZpY29ybjwvc3Ryb25nPiByZWNlaXZlcyB0aGUgcmF3IGJ5dGVzIGFuZCB0dXJucyB0aGVtIGludG8gc29tZXRoaW5nIFB5dGhvbiBjYW4gcmVhZC48L2xpPgo8bGk+PHN0cm9uZz5NaWRkbGV3YXJlPC9zdHJvbmc+IGdldHMgdGhlIHJlcXVlc3QsIGJlZm9yZSBhbnlvbmUga25vd3Mgd2hpY2ggZW5kcG9pbnQgaXQgaXMgZm9yLjwvbGk+CjxsaT48c3Ryb25nPlRoZSByb3V0ZXI8L3N0cm9uZz4gbWF0Y2hlcyB0aGUgcGF0aCBhbmQgbWV0aG9kIHRvIG9uZSBvZiB5b3VyIGVuZHBvaW50cy48L2xpPgo8bGk+PHN0cm9uZz5EZXBlbmRlbmNpZXM8L3N0cm9uZz4gcnVuOiB0aGUgY3VycmVudCB1c2VyLCBhIGRhdGFiYXNlIHNlc3Npb24sIHdoYXRldmVyIHlvdSBwdXQgaW4gPGNvZGU+RGVwZW5kcygpPC9jb2RlPi48L2xpPgo8bGk+PHN0cm9uZz5QeWRhbnRpYzwvc3Ryb25nPiBjaGVja3MgdGhlIHJlcXVlc3QgYm9keSBhZ2FpbnN0IHlvdXIgbW9kZWwuPC9saT4KPGxpPjxzdHJvbmc+WW91ciBmdW5jdGlvbjwvc3Ryb25nPiBmaW5hbGx5IHJ1bnMuPC9saT4KPGxpPjxzdHJvbmc+UHlkYW50aWM8L3N0cm9uZz4gY2hlY2tzIHdoYXQgeW91IHJldHVybmVkLjwvbGk+CjxsaT48c3Ryb25nPk1pZGRsZXdhcmU8L3N0cm9uZz4gZ2V0cyBhIHNlY29uZCB0dXJuLCB0aGlzIHRpbWUgd2l0aCB0aGUgcmVzcG9uc2UuPC9saT4KPGxpPjxzdHJvbmc+VXZpY29ybjwvc3Ryb25nPiB0dXJucyB0aGUgcmVzcG9uc2UgYmFjayBpbnRvIGJ5dGVzIGFuZCBzZW5kcyBpdC48L2xpPgo8L29sPgo8cD5JbiwgdGhyb3VnaCB0aGUgbGF5ZXJzLCBhbmQgYmFjayBvdXQuIE5vdyBsZXQncyBnbyB0aHJvdWdoIHRoZW0gcHJvcGVybHkuPC9wPgo8aDI+VXZpY29ybiBzcGVha3MgSFRUUCBzbyB5b3VyIGFwcCBkb2Vzbid0IGhhdmUgdG88L2gyPgo8cD5XaGF0IGFycml2ZXMgb3ZlciB0aGUgbmV0d29yayBpcyBvbmx5IGJ5dGVzLiBVdmljb3JuIHJlYWRzIHRoZW0sIHdvcmtzIG91dCB0aGUgbWV0aG9kLCBwYXRoIGFuZCBoZWFkZXJzLCBhbmQgY2FsbHMgeW91ciBhcHAgaW4gYSBzdGFuZGFyZCBmb3JtYXQgY2FsbGVkIEFTR0kuIEZhc3RBUEkgbmV2ZXIgdG91Y2hlcyB0aGUgbmV0d29yayBpdHNlbGYuIFRoYXQgaXMgd2h5IHlvdSBzdGFydCB5b3VyIGFwcCB3aXRoIGEgc2VydmVyLCBhbmQgd2h5IHlvdSBjYW4gc3dhcCBVdmljb3JuIGZvciBhbm90aGVyIEFTR0kgc2VydmVyIHdpdGhvdXQgY2hhbmdpbmcgeW91ciBjb2RlLjwvcD4KPGgyPk1pZGRsZXdhcmUgcnVucyBiZWZvcmUgdGhlIHJvdXRlIGlzIGtub3duPC9oMj4KPHA+SXQgaXMgZWFzeSB0byBpbWFnaW5lIHRoZSByb3V0ZSBiZWluZyBtYXRjaGVkIGZpcnN0IGFuZCBtaWRkbGV3YXJlIHJ1bm5pbmcgYWZ0ZXIuIEl0IGlzIHRoZSBvdGhlciB3YXkgcm91bmQuIE1pZGRsZXdhcmUgd3JhcHMgdGhlIHdob2xlIGFwcCwgcm91dGVyIGluY2x1ZGVkLjwvcD4KPHA+VGhpcyBoYXMgdHdvIHVzZWZ1bCByZXN1bHRzLiBZb3VyIG1pZGRsZXdhcmUgc2VlcyBldmVyeSByZXF1ZXN0LCBldmVuIG9uZSBmb3IgYSBVUkwgdGhhdCBkb2Vzbid0IGV4aXN0LCBzbyBpdCBpcyB0aGUgcmlnaHQgcGxhY2UgZm9yIHJlcXVlc3QgbG9ncyBhbmQgdGltaW5nLiBBbmQgb24gdGhlIHdheSBpbiBpdCBjYW4ndCBhc2sgIndoaWNoIGVuZHBvaW50IGlzIHRoaXM/IiwgYmVjYXVzZSBub2JvZHkgaGFzIGRlY2lkZWQgeWV0LjwvcD4KPHA+SWYgeW91IGhhdmUgbW9yZSB0aGFuIG9uZSwgdGhlIGxhc3Qgb25lIHlvdSBhZGQgaXMgdGhlIG91dGVybW9zdC4gSXQgc2VlcyB0aGUgcmVxdWVzdCBmaXJzdCBhbmQgdGhlIHJlc3BvbnNlIGxhc3QuPC9wPgo8aDI+VGhlIHJvdXRlciBwaWNrcyB5b3VyIGVuZHBvaW50PC9oMj4KPHA+VGhpcyBwYXJ0IGNvbWVzIGZyb20gU3RhcmxldHRlLCB0aGUgdG9vbGtpdCBGYXN0QVBJIGlzIGJ1aWx0IG9uLiBJdCBjb21wYXJlcyB0aGUgcGF0aCBhbmQgbWV0aG9kIHdpdGggeW91ciBlbmRwb2ludHMuIElmIG5vIHBhdGggbWF0Y2hlcywgdGhlIGFuc3dlciBpcyBhIDQwNC4gSWYgdGhlIHBhdGggZXhpc3RzIGJ1dCB0aGUgbWV0aG9kIGlzIHdyb25nLCBpdCBpcyBhIDQwNS4gRWl0aGVyIHdheSB0aGUgcmVxdWVzdCB0dXJucyBhcm91bmQgaGVyZSwgYW5kIHlvdXIgZW5kcG9pbnQgYW5kIGl0cyBkZXBlbmRlbmNpZXMgbmV2ZXIgcnVuLjwvcD4KPGgyPkRlcGVuZGVuY2llcyBmaXJzdCwgdGhlbiB0aGUgYm9keSBjaGVjazwvaDI+CjxwPkZhc3RBUEkgcmVhZHMgdGhlIGJvZHksIHJ1bnMgZXZlcnl0aGluZyBpbiA8Y29kZT5EZXBlbmRzKCk8L2NvZGU+LCBhbmQgdGhlbiBoYXMgUHlkYW50aWMgY2hlY2sgdGhlIGJvZHkgYWdhaW5zdCB5b3VyIG1vZGVsLjwvcD4KPHA+VGhlIG9yZGVyIG1hdHRlcnMuIElmIHlvdXIgbG9naW4gY2hlY2sgaXMgYSBkZXBlbmRlbmN5IGFuZCBpdCByYWlzZXMgYSA0MDEsIHRoZSBjYWxsZXIgZ2V0cyB0aGUgNDAxIGV2ZW4gaWYgdGhlaXIgYm9keSB3YXMgYWxzbyB3cm9uZy4gSXQgYWxzbyBtZWFucyBhIHJlcXVlc3Qgd2l0aCBhIGJhZCBib2R5IGhhcyBhbHJlYWR5IHJ1biB5b3VyIGRlcGVuZGVuY2llcyBieSB0aGUgdGltZSBpdCBpcyByZWplY3RlZC4gSWYgb25lIG9mIHRoZW0gZG9lcyBzb21ldGhpbmcgc2xvdywgeW91IHBheSBmb3IgaXQgb24gYmFkIHJlcXVlc3RzIHRvby48L3A+CjxwPklmIHRoZSBib2R5IGRvZXNuJ3QgZml0IHRoZSBtb2RlbCwgdGhlIGNhbGxlciBnZXRzIGEgNDIyIHRoYXQgc2F5cyB3aGljaCBmaWVsZCB3YXMgd3JvbmcgYW5kIHdoeS4gWW91ciBmdW5jdGlvbiBuZXZlciBzZWVzIGl0LjwvcD4KPGgyPllvdXIgZnVuY3Rpb24sIHRoZW4gb25lIG1vcmUgY2hlY2s8L2gyPgo8cD5Ob3cgeW91ciBjb2RlIHJ1bnMsIHdpdGggYSByZWFsIHVzZXIgYW5kIGEgYm9keSB5b3UgY2FuIHRydXN0LjwvcD4KPHA+V2hhdCB5b3UgcmV0dXJuIGlzIGNoZWNrZWQgYXMgd2VsbCwgaWYgeW91IHNldCBhIDxjb2RlPnJlc3BvbnNlX21vZGVsPC9jb2RlPiBvciBhIHJldHVybiB0eXBlLiBFeHRyYSBmaWVsZHMgYXJlIGRyb3BwZWQsIHNvIGFuIGludGVybmFsIHZhbHVlIGRvZXNuJ3QgbGVhayBvdXQgYnkgYWNjaWRlbnQuIElmIGEgcmVxdWlyZWQgZmllbGQgaXMgbWlzc2luZywgdGhlIGNhbGxlciBnZXRzIGEgNTAwIGFuZCBub3QgYSA0MjIsIGJlY2F1c2UgdGhpcyB0aW1lIHRoZSBtaXN0YWtlIGlzIHlvdXJzLCBub3QgdGhlaXJzLjwvcD4KPHA+T25lIGV4Y2VwdGlvbjogaWYgeW91IHJldHVybiBhIDxjb2RlPlJlc3BvbnNlPC9jb2RlPiBvYmplY3QgeW91cnNlbGYsIHN1Y2ggYXMgPGNvZGU+SlNPTlJlc3BvbnNlPC9jb2RlPiwgRmFzdEFQSSBzZW5kcyBpdCBhcyBpdCBpcyBhbmQgc2tpcHMgdGhpcyBjaGVjay48L3A+CjxoMj5TZWUgaXQgZm9yIHlvdXJzZWxmPC9oMj4KPHA+VGhpcyBhcHAgcHJpbnRzIGEgbGluZSBhdCBldmVyeSBsYXllciB3ZSBjYW4gcmVhY2guPC9wPgo8cHJlPjxjb2RlPmZyb20gZmFzdGFwaSBpbXBvcnQgRGVwZW5kcywgRmFzdEFQSQpmcm9tIHB5ZGFudGljIGltcG9ydCBCYXNlTW9kZWwsIGZpZWxkX3ZhbGlkYXRvcgoKYXBwID0gRmFzdEFQSSgpCgoKY2xhc3MgT3JkZXJJbihCYXNlTW9kZWwpOgogICAgaXRlbTogc3RyCiAgICBxdHk6IGludAoKICAgIEBmaWVsZF92YWxpZGF0b3IoInF0eSIpCiAgICBAY2xhc3NtZXRob2QKICAgIGRlZiBjaGVjayhjbHMsIHZhbHVlKToKICAgICAgICBwcmludCgiMy4gcHlkYW50aWMgY2hlY2tzIHRoZSBpbnB1dCIpCiAgICAgICAgcmV0dXJuIHZhbHVlCgoKY2xhc3MgT3JkZXJPdXQoQmFzZU1vZGVsKToKICAgIGl0ZW06IHN0cgogICAgdG90YWw6IGludAoKICAgIEBmaWVsZF92YWxpZGF0b3IoInRvdGFsIikKICAgIEBjbGFzc21ldGhvZAogICAgZGVmIGNoZWNrKGNscywgdmFsdWUpOgogICAgICAgIHByaW50KCI1LiBweWRhbnRpYyBjaGVja3MgdGhlIG91dHB1dCIpCiAgICAgICAgcmV0dXJuIHZhbHVlCgoKQGFwcC5taWRkbGV3YXJlKCJodHRwIikKYXN5bmMgZGVmIHRyYWNlKHJlcXVlc3QsIGNhbGxfbmV4dCk6CiAgICBwcmludCgiMS4gbWlkZGxld2FyZSwgZ29pbmcgaW4uIHJvdXRlID0iLCByZXF1ZXN0LnNjb3BlLmdldCgicm91dGUiKSkKICAgIHJlc3BvbnNlID0gYXdhaXQgY2FsbF9uZXh0KHJlcXVlc3QpCiAgICBwcmludCgiNi4gbWlkZGxld2FyZSwgY29taW5nIG91dC4gc3RhdHVzID0iLCByZXNwb25zZS5zdGF0dXNfY29kZSkKICAgIHJldHVybiByZXNwb25zZQoKCmRlZiBnZXRfdXNlcigpOgogICAgcHJpbnQoIjIuIGRlcGVuZGVuY3kiKQogICAgcmV0dXJuICJoYXJzaCIKCgpAYXBwLnBvc3QoIi9vcmRlcnMiLCByZXNwb25zZV9tb2RlbD1PcmRlck91dCkKYXN5bmMgZGVmIGNyZWF0ZV9vcmRlcihvcmRlcjogT3JkZXJJbiwgdXNlcjogc3RyID0gRGVwZW5kcyhnZXRfdXNlcikpOgogICAgcHJpbnQoIjQuIG15IGZ1bmN0aW9uIikKICAgIHJldHVybiB7Iml0ZW0iOiBvcmRlci5pdGVtLCAidG90YWwiOiBvcmRlci5xdHkgKiAxMCwgIm91cl9jb3N0IjogNH08L2NvZGU+PC9wcmU+CjxwPlNlbmQgaXQgYSBnb29kIG9yZGVyLCA8Y29kZT57Iml0ZW0iOiAicGVuIiwgInF0eSI6IDN9PC9jb2RlPiwgYW5kIGl0IHByaW50czo8L3A+CjxwcmU+PGNvZGU+MS4gbWlkZGxld2FyZSwgZ29pbmcgaW4uIHJvdXRlID0gTm9uZQoyLiBkZXBlbmRlbmN5CjMuIHB5ZGFudGljIGNoZWNrcyB0aGUgaW5wdXQKNC4gbXkgZnVuY3Rpb24KNS4gcHlkYW50aWMgY2hlY2tzIHRoZSBvdXRwdXQKNi4gbWlkZGxld2FyZSwgY29taW5nIG91dC4gc3RhdHVzID0gMjAwPC9jb2RlPjwvcHJlPgo8cD5Mb29rIGF0IGxpbmUgMTogdGhlIHJvdXRlIGlzIDxjb2RlPk5vbmU8L2NvZGU+LCBiZWNhdXNlIHRoZSByb3V0ZXIgaGFzbid0IHJ1biB5ZXQuIFRoZSBjYWxsZXIgZ2V0cyA8Y29kZT57Iml0ZW0iOiJwZW4iLCJ0b3RhbCI6MzB9PC9jb2RlPi4gVGhlIDxjb2RlPm91cl9jb3N0PC9jb2RlPiBmaWVsZCBpcyBnb25lLjwvcD4KPHA+Tm93IHNlbmQgPGNvZGU+InRocmVlIjwvY29kZT4gYXMgdGhlIHF1YW50aXR5OjwvcD4KPHByZT48Y29kZT4xLiBtaWRkbGV3YXJlLCBnb2luZyBpbi4gcm91dGUgPSBOb25lCjIuIGRlcGVuZGVuY3kKNi4gbWlkZGxld2FyZSwgY29taW5nIG91dC4gc3RhdHVzID0gNDIyPC9jb2RlPjwvcHJlPgo8cD5UaGUgZGVwZW5kZW5jeSByYW4gYW5kIG15IGZ1bmN0aW9uIGRpZG4ndC4gUHlkYW50aWMgdHVybmVkIGl0IGF3YXkgYmVmb3JlIG15IG93biBjaGVjayBvbiA8Y29kZT5xdHk8L2NvZGU+IGNvdWxkIHByaW50LCBiZWNhdXNlICJ0aHJlZSIgaXNuJ3QgYSBudW1iZXIuPC9wPgo8cD5BbmQgYSBVUkwgdGhhdCBkb2Vzbid0IGV4aXN0OjwvcD4KPHByZT48Y29kZT4xLiBtaWRkbGV3YXJlLCBnb2luZyBpbi4gcm91dGUgPSBOb25lCjYuIG1pZGRsZXdhcmUsIGNvbWluZyBvdXQuIHN0YXR1cyA9IDQwNDwvY29kZT48L3ByZT4KPHA+T25seSB0aGUgbWlkZGxld2FyZSBub3RpY2VkLjwvcD4KPGgyPldoYXQgdG8gZG8gd2l0aCB0aGlzPC9oMj4KPHA+V2hlbiBhIHJlcXVlc3QgZ29lcyB3cm9uZywgdGhlIHN0YXR1cyBjb2RlIHVzdWFsbHkgdGVsbHMgeW91IGhvdyBmYXIgaXQgZ290OjwvcD4KPHVsPgo8bGk+PHN0cm9uZz40MDQgb3IgNDA1Ojwvc3Ryb25nPiBpdCBzdG9wcGVkIGF0IHRoZSByb3V0ZXIuIENoZWNrIHRoZSBwYXRoLCB0aGUgbWV0aG9kIGFuZCB0aGUgcm91dGVyIHByZWZpeC48L2xpPgo8bGk+PHN0cm9uZz40MDEgb3IgNDAzOjwvc3Ryb25nPiB1c3VhbGx5IGEgZGVwZW5kZW5jeS4gQ2hlY2sgeW91ciBhdXRoLjwvbGk+CjxsaT48c3Ryb25nPjQyMjo8L3N0cm9uZz4gdGhlIGlucHV0IGRpZG4ndCBtYXRjaC4gUmVhZCB0aGUgZXJyb3IsIGl0IG5hbWVzIHRoZSBmaWVsZC48L2xpPgo8bGk+PHN0cm9uZz41MDA6PC9zdHJvbmc+IGl0IHByb2JhYmx5IHJlYWNoZWQgeW91ciBjb2RlLiBDaGVjayB5b3VyIGZ1bmN0aW9uLCBhbmQgd2hldGhlciB3aGF0IGl0IHJldHVybnMgZml0cyB0aGUgcmVzcG9uc2UgbW9kZWwuPC9saT4KPC91bD4KPHA+VGhlc2UgYXJlIHRoZSB1c3VhbCBtZWFuaW5ncywgc2luY2UgeW91ciBvd24gY29kZSBjYW4gcmV0dXJuIGFueSBvZiB0aGVzZSB0b28uIEJ1dCB0aGV5IHRlbGwgeW91IHdoZXJlIHRvIGxvb2sgZmlyc3QuPC9wPgo8cD5JdCBhbHNvIHRlbGxzIHlvdSB3aGVyZSBuZXcgY29kZSBiZWxvbmdzLiBJZiBpdCBpcyBmb3IgZXZlcnkgcmVxdWVzdCwgdXNlIG1pZGRsZXdhcmUuIElmIGl0IGlzIGZvciBzb21lIGVuZHBvaW50cywgdXNlIGEgZGVwZW5kZW5jeS4gSWYgaXQgaXMgYWJvdXQgdGhlIHNoYXBlIG9mIHRoZSBkYXRhLCBwdXQgaXQgaW4gdGhlIG1vZGVsLiBXaGF0J3MgbGVmdCBpcyB5b3VyIGZ1bmN0aW9uLCBhbmQgaXQgc2hvdWxkIGJlIHNob3J0LjwvcD4KPHA+PGVtPkkgcmFuIHRoaXMgb24gRmFzdEFQSSAwLjE2OSB3aXRoIFB5ZGFudGljIDIuMTMuPC9lbT48L3A+', 'base64'), 'UTF8'),
   'https://www.knightdeveloper.com/note-images/fastapi-request-lifecycle.webp',
   array['FastAPI', 'Python', 'Backend']::text[],
   array['Middleware runs before the route is matched, so it sees every request, even a 404.', 'Dependencies run before the request body is checked, so a 401 comes before a 422.', 'What you return is checked too. If it does not fit, the caller gets a 500.']::text[],
@@ -128,12 +21,8 @@ async def create_order(order: OrderIn, user: str = Depends(get_user)):
   now()
 )
 on conflict (slug) do nothing;
-
 -- The section is called "blog" in the database and "Notes" on the site.
 update public.site_sections set enabled = true where key = 'blog';
-
-commit;
-
 -- Check: should show the note as published, and Notes as on.
 select p.title, p.status, p.published_at, s.enabled as notes_on
 from public.posts p, public.site_sections s
