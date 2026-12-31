@@ -3,17 +3,9 @@
 import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { Container } from "@/components/public/container";
-import { StillWave } from "@/components/voice/still-wave";
 
-const BARS = 90;
-/** A phone has room for a third of the bars. */
-const WAVE = "absolute inset-0 max-md:[&>span:not(:nth-child(3n))]:hidden";
-
-/**
- * The bar above a note: back to all notes, and a wave that fills with colour
- * as the reader scrolls, the way a voice message fills as it plays.
- */
-export function ReadingProgress({ seed, showNotes }: { seed: number; showNotes: boolean }) {
+/** The bar above a note: back to all notes, and a line that fills as the reader scrolls. */
+export function ReadingProgress({ showNotes }: { showNotes: boolean }) {
   const filled = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
@@ -24,7 +16,7 @@ export function ReadingProgress({ seed, showNotes }: { seed: number; showNotes: 
       if (!filled.current || !article) return;
       const end = article.offsetTop + article.offsetHeight - window.innerHeight;
       const read = end <= 0 ? 1 : Math.min(1, Math.max(0, window.scrollY / end));
-      filled.current.style.clipPath = `inset(0 ${(1 - read) * 100}% 0 0)`;
+      filled.current.style.transform = `scaleX(${read})`;
     };
     const queue = () => {
       if (!frame) frame = requestAnimationFrame(update);
@@ -48,11 +40,8 @@ export function ReadingProgress({ seed, showNotes }: { seed: number; showNotes: 
         >
           {showNotes ? "All notes" : "Home"}
         </Link>
-        <span className="relative block h-7 min-w-0 flex-1 overflow-hidden">
-          <StillWave count={BARS} seed={seed} color="#cfcadd" fill className={WAVE} />
-          <span ref={filled} className="absolute inset-0" style={{ clipPath: "inset(0 100% 0 0)" }}>
-            <StillWave count={BARS} seed={seed} fill className={WAVE} />
-          </span>
+        <span aria-hidden="true" className="h-1.5 min-w-0 flex-1 overflow-hidden rounded-full bg-tint">
+          <span ref={filled} className="block h-full origin-left bg-talk" style={{ transform: "scaleX(0)" }} />
         </span>
       </Container>
     </div>

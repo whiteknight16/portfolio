@@ -1,16 +1,18 @@
 "use client";
 
-import { useActionState, useEffect, useRef, useState, useTransition, type FormEvent, type ReactNode } from "react";
+import { useActionState, useEffect, useRef, useState, useTransition, type CSSProperties, type FormEvent, type ReactNode } from "react";
 import { sendContactAction, type ContactFormState } from "@/app/(site)/contact/actions";
 import { Container } from "@/components/public/container";
+import { stage as show } from "@/components/stage/bus";
 import { Waveform, type WaveformHandle } from "@/components/voice/waveform";
 import type { ContactKind } from "@/lib/types";
+import { cn } from "@/lib/utils";
 
 const initialState: ContactFormState = {};
 
 const KINDS: { value: ContactKind; label: string; prompt: string }[] = [
-  { value: "project", label: "A project", prompt: "What do you want built, and when do you need it?" },
-  { value: "role", label: "A role", prompt: "What is the role, and what would I work on?" },
+  { value: "project", label: "A project", prompt: "What do you need built, and by when?" },
+  { value: "role", label: "A role", prompt: "What is the role, and what would it involve?" },
 ];
 
 const FIELD =
@@ -18,11 +20,12 @@ const FIELD =
 const LABEL = "mb-2 block font-semibold";
 
 /**
- * "Your turn": the contact form beside a wave that moves as the visitor
+ * The contact form beside a wave that moves as the visitor
  * types. Links marked `data-contact-kind` (the "Two ways" buttons) preselect
  * what the message is about. A failed send keeps everything that was typed.
+ * With `stage` (the homepage) the 3D website floats beside it and stirs.
  */
-export function Contact({ email }: { email: string | null }) {
+export function Contact({ email, stage = false }: { email: string | null; stage?: boolean }) {
   // `action` serves visitors without JavaScript; `sent` is the result of `onSubmit`.
   const [pageState, formAction] = useActionState(sendContactAction, initialState);
   const [sent, setSent] = useState<ContactFormState | null>(null);
@@ -71,38 +74,59 @@ export function Contact({ email }: { email: string | null }) {
     <section
       id="contact"
       data-contact
+      data-stop={stage ? "contact" : undefined}
       aria-labelledby="contact-title"
-      className="mt-[clamp(80px,10vw,160px)] scroll-mt-0 rounded-t-[28px] bg-ink pt-[clamp(60px,8vw,120px)] pb-[clamp(40px,5vw,72px)] text-ground"
+      style={stage ? ({ "--room": "var(--room-green)" } as CSSProperties) : undefined}
+      className={cn(
+        "on-dark scroll-mt-0",
+        stage
+          ? "flex min-h-svh flex-col justify-center flat:bg-(--room)"
+          : "mt-[clamp(80px,10vw,160px)] rounded-t-[28px] bg-ink pt-[clamp(60px,8vw,120px)] pb-[clamp(40px,5vw,72px)]",
+      )}
     >
-      <Container className="grid gap-[clamp(30px,6vw,100px)] md:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
-        <div className="flex flex-col">
-          <h2 id="contact-title" className="text-[clamp(44px,6.4vw,100px)] leading-[0.96] font-semibold tracking-[-0.042em]">
-            Your turn
+      <Container
+        className={
+          stage
+            ? "pt-[38svh] pb-12 side:py-[clamp(48px,8svh,96px)] flat:py-[clamp(64px,9vw,140px)]"
+            : "grid gap-[clamp(30px,6vw,100px)] md:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]"
+        }
+      >
+        <div data-words className={stage ? "mb-7 side:w-[52%]" : "flex flex-col"}>
+          <h2 id="contact-title" className="type-page">
+            Contact
           </h2>
-          <p className="mt-5.5 max-w-[36ch] text-[clamp(18px,1.5vw,22px)] leading-[1.45] text-pretty">
-            Tell me what you need. Your message comes straight to me.
+          <p className="mt-4 max-w-[36ch] text-[clamp(18px,1.5vw,22px)] leading-[1.45] text-pretty">
+            Tell us about your project, or a role for Harsh. We&apos;ll reply by email.
           </p>
           {email ? (
             <p className="mt-3 text-[17px]">
-              Or write to{" "}
-              <a href={`mailto:${email}`} className="focus-ring rounded-sm font-semibold break-all underline underline-offset-4 focus-visible:outline-ground">
+              Email:{" "}
+              <a href={`mailto:${email}`} className="focus-ring rounded-sm font-semibold break-all underline underline-offset-4">
                 {email}
               </a>
             </p>
           ) : null}
-          <div className="relative mt-6 h-16 md:h-auto md:min-h-[110px] md:flex-1">
-            <Waveform ref={wave} from="left" className="absolute inset-0" />
-          </div>
+          {stage ? null : (
+            <div className="relative mt-6 h-16 md:h-auto md:min-h-[110px] md:flex-1">
+              <Waveform ref={wave} from="left" className="absolute inset-0" />
+            </div>
+          )}
         </div>
 
         <form
           action={formAction}
           onSubmit={onSubmit}
-          onInput={() => wave.current?.speak(0.75)}
-          className="relative -mx-1.5 grid gap-x-4.5 gap-y-5.5 rounded-panel bg-ground px-5 py-5.5 text-ink sm:mx-0 sm:p-[clamp(24px,2.8vw,42px)] lg:grid-cols-2"
+          onInput={() => {
+            wave.current?.speak(0.75);
+            show.speak(0.8);
+          }}
+          className={cn(
+            "relative -mx-1.5 grid gap-x-4.5 gap-y-5.5 rounded-panel bg-ground px-5 py-5.5 text-ink [--focus:var(--talk)] sm:mx-0 sm:p-[clamp(24px,2.8vw,42px)] lg:grid-cols-2",
+            stage && "side:w-[52%] side:p-[clamp(20px,2.2vw,32px)]",
+          )}
         >
           <fieldset className="grid grid-cols-2 gap-2.5 lg:col-span-2">
-            <legend className={LABEL}>What is it about?</legend>
+            <legend className={LABEL}>Subject</legend>
             {KINDS.map(({ value, label }) => (
               <label key={value} className="relative cursor-pointer">
                 <input
@@ -150,14 +174,14 @@ export function Contact({ email }: { email: string | null }) {
           ) : null}
           {state.ok ? (
             <p role="status" className="font-medium lg:col-span-2">
-              Got it. I&apos;ll write back to you soon.
+              Thank you. Your message has been sent, and we&apos;ll reply by email.
             </p>
           ) : null}
 
           <button
             type="submit"
             disabled={pending}
-            className="focus-ring cursor-pointer rounded-xl bg-voice py-4 text-lg font-semibold transition-[scale,opacity] duration-150 hover:opacity-90 active:scale-[0.985] disabled:opacity-60 lg:col-span-2"
+            className="press focus-ring cursor-pointer rounded-xl bg-voice py-4 text-lg font-semibold disabled:opacity-60 lg:col-span-2"
           >
             {pending ? "Sending…" : "Send message"}
           </button>

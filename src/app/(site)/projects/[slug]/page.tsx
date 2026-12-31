@@ -6,6 +6,7 @@ import { Container } from "@/components/public/container";
 import { ProjectLinks } from "@/components/public/project-links";
 import { ProjectMedia } from "@/components/public/project-media";
 import { Prose } from "@/components/public/prose";
+import { Tilt } from "@/components/public/tilt";
 import { TagChip } from "@/components/public/tag-chip";
 import { JsonLd } from "@/components/seo/json-ld";
 import { brand, rssAlternateTypes, defaultOgImages, openGraphBase, siteUrl } from "@/lib/config";
@@ -51,7 +52,7 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
 
   const tags = project.tags.filter((tag) => tag.trim());
   const label = project.label?.trim();
-  const builtFor = projectKind(project) === "client" ? "Built for a client" : "Built on my own time";
+  const builtFor = projectKind(project) === "client" ? "Built for a client" : "Our own product";
 
   const path = `/projects/${project.slug}`;
   const imageUrl = new URL(project.cover_image_url || defaultOgImages[0], siteUrl).href;
@@ -80,13 +81,15 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
         <ProjectLinks project={project} external className="mt-6 text-lg" />
       </div>
 
-      <ProjectMedia
-        title={project.title}
-        recording={project.recording_url ?? null}
-        cover={project.cover_image_url}
-        sizes="(min-width: 1100px) 1040px, 100vw"
-        className="mx-auto mt-10 max-w-260 rounded-panel"
-      />
+      <Tilt degrees={4} className="mx-auto mt-10 max-w-260">
+        <ProjectMedia
+          title={project.title}
+          recording={project.recording_url ?? null}
+          cover={project.cover_image_url}
+          sizes="(min-width: 1100px) 1040px, 100vw"
+          className="rounded-panel border-[10px] border-ink bg-ink"
+        />
+      </Tilt>
 
       <div className="mx-auto max-w-190">
         <Prose html={project.content} className="mt-10" />
@@ -100,9 +103,9 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
           </ul>
         ) : null}
         <p className="mt-12 rounded-panel bg-tint p-[clamp(24px,3vw,38px)] text-xl leading-snug font-semibold tracking-[-0.015em]">
-          Need something like this?{" "}
+          Planning something similar?{" "}
           <Link href="/#contact" className="focus-ring rounded-sm underline underline-offset-4">
-            Tell me about it
+            Get in touch
           </Link>
         </p>
       </div>

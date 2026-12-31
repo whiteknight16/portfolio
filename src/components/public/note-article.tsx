@@ -7,7 +7,6 @@ import { ReadingProgress } from "@/components/public/reading-progress";
 import { SourceCard } from "@/components/public/source-card";
 import { SubscribePanel } from "@/components/public/subscribe-form";
 import { TagChip } from "@/components/public/tag-chip";
-import { waveSeed } from "@/components/voice/still-wave";
 import { formatNoteDate } from "@/lib/format";
 import { noteUpdatedDate, sourceCard, tldrLines, type NoteAuthor } from "@/lib/note-view";
 import type { Post } from "@/lib/types";
@@ -40,10 +39,10 @@ export function NoteArticle({ post, author, previous, next, showNotes }: NoteArt
 
   return (
     <>
-      <ReadingProgress seed={waveSeed(post.slug)} showNotes={showNotes} />
+      <ReadingProgress showNotes={showNotes} />
       <Container as="article" className="pt-[clamp(32px,6vw,88px)]">
         <div id="note" className="mx-auto max-w-190">
-          <h1 className="type-page text-balance">{post.title}</h1>
+          <h1 className="type-article text-balance">{post.title}</h1>
           <p className="mt-6 text-[clamp(18px,1.5vw,21px)] text-muted-foreground">
             {author.name}
             {date && post.published_at ? (

@@ -6,9 +6,9 @@
 export const brand = {
   name: "Harsh Pandey",
   handle: "Knight Developer",
-  headline: "AI product engineer",
+  headline: "Full-stack and AI engineer",
   subline:
-    "I build AI that talks to people and does the whole job: tutors that teach, interviewers that interview.",
+    "At Knight Developer, we design and build websites, web applications and AI products for businesses, from requirements to production.",
   email: "harshp6421@gmail.com",
 } as const;
 

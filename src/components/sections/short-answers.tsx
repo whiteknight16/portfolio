@@ -14,7 +14,7 @@ export function ShortAnswers({ qas }: { qas: LinkedQA[] }) {
   return (
     <section id="in-brief" className="scroll-mt-6 pt-[clamp(72px,9vw,140px)]">
       <Container>
-        <SectionHeading title="The short answers" />
+        <SectionHeading title="Questions and answers" />
         <dl className="grid gap-[clamp(26px,3vw,44px)]">
           {qas.map(({ question, parts }) => (
             <div

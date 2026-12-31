@@ -145,7 +145,7 @@ test("noteAuthor falls back to the brand without a profile, or with blank fields
   const fallback = {
     name: "Harsh Pandey",
     handle: "Knight Developer",
-    title: "AI product engineer",
+    title: "Full-stack and AI engineer",
     avatarUrl: "/harsh-pandey.webp",
   };
   assert.deepEqual(noteAuthor(null), fallback);

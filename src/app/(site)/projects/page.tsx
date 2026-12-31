@@ -13,7 +13,7 @@ import { splitProjects } from "@/lib/work-view";
 // there's nothing here worth prerendering or caching.
 export const dynamic = "force-dynamic";
 
-const SUB = "Work for clients, and things I built on my own time.";
+const SUB = "Websites, web applications and AI products, built for clients and as our own products.";
 
 export async function generateMetadata(): Promise<Metadata> {
   const profile = await getProfile();
@@ -36,8 +36,8 @@ export default async function ProjectsPage() {
       <JsonLd data={buildBreadcrumbJsonLd(siteUrl, [{ name: "Projects", path: "/projects" }])} />
       <PageIntro title="Projects" text={SUB} />
       <Container>
-        <ProjectsGrid title="Built for clients" projects={client.map(projectCardData)} />
-        <ProjectsGrid title="Built on my own time" projects={personal.map(projectCardData)} />
+        <ProjectsGrid title="Client work" projects={client.map(projectCardData)} />
+        <ProjectsGrid title="Independent products" projects={personal.map(projectCardData)} />
         {client.length + personal.length === 0 ? (
           <p className="type-body mt-12">No projects are published yet.</p>
         ) : null}

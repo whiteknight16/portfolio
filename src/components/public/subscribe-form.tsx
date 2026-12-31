@@ -13,7 +13,7 @@ function SubscribeButton() {
     <button
       type="submit"
       disabled={pending}
-      className="focus-ring cursor-pointer rounded-xl bg-voice px-6 py-3.5 font-semibold text-ink transition-[scale,opacity] duration-150 hover:opacity-90 focus-visible:outline-ground active:scale-[0.97] disabled:opacity-60"
+      className="focus-ring cursor-pointer rounded-xl bg-voice px-6 py-3.5 font-semibold text-ink focus-visible:outline-ground press disabled:opacity-60"
     >
       {pending ? "Subscribing…" : "Subscribe"}
     </button>
@@ -37,10 +37,10 @@ export function SubscribePanel({ title, source, className }: { title: string; so
       )}
     >
       <div>
-        <h2 id="subscribe-title" className="text-[clamp(26px,2.5vw,38px)] leading-[1.1] font-semibold tracking-[-0.028em]">
+        <h2 id="subscribe-title" className="text-[clamp(24px,2.3vw,36px)] leading-[1.08] font-extrabold tracking-[-0.03em] [font-stretch:118%]">
           {title}
         </h2>
-        <p className="mt-2.5 text-[17px]">One email when I publish something new. Nothing else.</p>
+        <p className="mt-2.5 text-[17px]">You get one email for each new note.</p>
       </div>
 
       <form action={formAction} className="relative">
@@ -68,7 +68,7 @@ export function SubscribePanel({ title, source, className }: { title: string; so
         ) : null}
         {state.ok ? (
           <p role="status" className="mt-3 font-medium">
-            You&apos;re in. The next note will come by email.
+            You&apos;re subscribed. New notes will arrive by email.
           </p>
         ) : null}
       </form>

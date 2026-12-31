@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Container } from "@/components/public/container";
-import { cn } from "@/lib/utils";
 
 type SiteNavProps = {
   name: string;
@@ -28,10 +27,10 @@ export function SiteNav({ name, showNotes }: SiteNavProps) {
   ];
 
   return (
-    <header>
-      <Container className={cn("flex flex-wrap items-center gap-x-9 gap-y-1 py-4 sm:py-5", home ? "justify-end" : "justify-between")}>
+    <header className="site-nav z-20">
+      <Container className="flex min-h-(--nav) flex-wrap items-center justify-between gap-x-9 gap-y-1 py-3">
         {home ? null : (
-          <Link href="/" className="focus-ring rounded-sm text-xl font-semibold tracking-[-0.025em]">
+          <Link href="/" className="focus-ring rounded-sm text-xl font-extrabold tracking-[-0.03em] [font-stretch:120%]">
             {name}
           </Link>
         )}
@@ -43,7 +42,7 @@ export function SiteNav({ name, showNotes }: SiteNavProps) {
                 key={label}
                 href={href}
                 aria-current={active ? "page" : undefined}
-                className="focus-ring rounded-sm py-1.5 underline-offset-[6px] hover:underline aria-[current]:underline"
+                className="focus-ring rounded-sm py-2.5 underline-offset-[6px] hover:underline aria-[current]:underline"
               >
                 {label}
               </Link>

@@ -99,13 +99,9 @@ test("llms.txt leads with name and handle and lists notes", () => {
   assert.ok(txt.includes(`- [${post.title}](https://k.dev/notes/${post.slug})`));
   assert.ok(!txt.includes("{years}"));
 });
-test("llms.txt states current focus from now, omitted when blank", () => {
-  const txt = buildLlmsTxt({ siteUrl: S, profile: { ...p, now: { building: "an AI tutor", learning: "ML" } }, years: null, posts: [], projects: [] });
-  assert.ok(txt.includes("## Now"));
-  assert.ok(txt.includes("- Building: an AI tutor"));
-  assert.ok(txt.includes("- Learning: ML"));
-  assert.ok(!txt.includes("Writing"));
-  assert.ok(!buildLlmsTxt({ siteUrl: S, profile: { ...p, now: {} }, years: null, posts: [], projects: [] }).includes("## Now"));
+test("llms.txt leaves out what goes out of date", () => {
+  const txt = buildLlmsTxt({ siteUrl: S, profile: { ...p, now: { building: "an AI tutor" } }, years: null, posts: [], projects: [] });
+  assert.ok(!txt.includes("an AI tutor"));
 });
 test("profile page JSON-LD lives on /about and points at the person", () => {
   const ld = buildProfilePageJsonLd(S);

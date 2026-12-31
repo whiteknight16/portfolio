@@ -55,11 +55,11 @@ export async function sendContactAction(
     }
     if (error) {
       console.error("sendContactAction: failed to insert contact message", error);
-      return { error: "Your message didn't send. Please try again, or email me.", values };
+      return { error: "Your message didn't send. Please try again, or email us.", values };
     }
   } catch (err) {
     console.error("sendContactAction: failed to reach the database", err);
-    return { error: "Your message didn't send. Please try again, or email me.", values };
+    return { error: "Your message didn't send. Please try again, or email us.", values };
   }
 
   return { ok: true };

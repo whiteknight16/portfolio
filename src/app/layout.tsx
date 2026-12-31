@@ -6,6 +6,7 @@ import { brand, openGraphBase, rssAlternateTypes, siteUrl } from "@/lib/config";
 const mona = Mona_Sans({
   variable: "--font-mona",
   subsets: ["latin"],
+  axes: ["wdth"],
 });
 
 // This root default is a real fallback: per-page `generateMetadata`
@@ -40,7 +41,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#f5f4f9",
+  themeColor: "#f6f8f5",
   colorScheme: "light",
 };
 

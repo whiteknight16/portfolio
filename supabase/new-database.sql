@@ -553,22 +553,6 @@ from (values
     now()
   ),
   (
-    'REC Mirzapur',
-    'rec-mirzapur',
-    'The official website for Rajkiya Engineering College, Mirzapur, a state government college. I handled it alone, from the first meetings with faculty to the handover.',
-    '<h2>The problem</h2><p>Rajkiya Engineering College, Mirzapur is a state government engineering college. It needed an official website, but it had no engineering team of its own to plan it, build it or look after it.</p><h2>What I built</h2><p>I was the only developer on the project and took it from the first conversation to the handover.</p><ul><li><strong>Requirements:</strong> I worked with faculty to agree what the site had to cover.</li><li><strong>Design and build:</strong> I built the full website for the college.</li><li><strong>Launch and handover:</strong> I put it live and passed it on to the college.</li></ul><h2>The hard part</h2><p>The website had to keep working after I left. The people updating it would be college staff, not developers. So I organised the content in a way that someone without a technical background could follow, and kept that in mind in every decision.</p><p>The other challenge was working alone. Planning, building, launching and handing over were all my job, and there was no second developer to share any of it with.</p><h2>The result</h2><p>The college got its official website, built around what its faculty asked for and handed over for its own staff to maintain.</p>',
-    null,
-    null,
-    '{"Web development","Solo project","Client handover"}',
-    '{}',
-    false,
-    'College website',
-    'client',
-    'published',
-    3,
-    now()
-  ),
-  (
     'Squire',
     'squire',
     'A free habit tracker for people who start strong and stop after a week. Every habit you tick off makes your own pixel character stronger.',

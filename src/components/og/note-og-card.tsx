@@ -1,8 +1,7 @@
 import { ImageResponse } from "next/og";
-import { OG, OG_SIZE, OgWave } from "@/components/og/og-parts";
-import { waveSeed } from "@/components/voice/still-wave";
+import { OG, OG_ROOM, OG_SIZE } from "@/components/og/og-parts";
 import { ogTitleSize } from "@/lib/note-view";
-import { loadOgFonts, loadOgPhoto } from "@/lib/og-fonts";
+import { loadOgFonts, loadOgPicture } from "@/lib/og-fonts";
 
 export type NoteOgValues = {
   title: string;
@@ -13,9 +12,12 @@ export type NoteOgValues = {
   host: string;
 };
 
-/** A note's share image: its title (at most three lines), its own sound wave, and who wrote it. */
+/** Lines of text, as on the site's list of notes. */
+const LINES = [250, 226, 242, 150];
+
+/** A note's share image: its title (at most three lines) and who wrote it. */
 export async function renderNoteOgCard({ title, date, name, host }: NoteOgValues) {
-  const [fonts, photo] = await Promise.all([loadOgFonts(), loadOgPhoto("face")]);
+  const [fonts, face] = await Promise.all([loadOgFonts(), loadOgPicture("face")]);
 
   return new ImageResponse(
     (
@@ -26,33 +28,40 @@ export async function renderNoteOgCard({ title, date, name, host }: NoteOgValues
           display: "flex",
           flexDirection: "column",
           justifyContent: "space-between",
-          padding: "68px 72px 60px",
-          background: OG.ground,
-          color: OG.ink,
+          padding: "64px 68px 58px",
+          backgroundColor: OG.room,
+          backgroundImage: OG_ROOM,
+          color: OG.ground,
           fontFamily: "Mona Sans",
         }}
       >
         <div
           style={{
             display: "block",
-            fontSize: ogTitleSize(title) + 12,
-            fontWeight: 600,
-            lineHeight: 1.06,
+            fontSize: ogTitleSize(title) + 8,
+            fontWeight: 800,
+            lineHeight: 1.03,
             letterSpacing: "-0.035em",
             lineClamp: 3,
           }}
         >
           {title}
         </div>
-        <OgWave width={1056} height={130} seed={waveSeed(title)} />
-        <div style={{ display: "flex", alignItems: "center", fontSize: 28 }}>
-          <div style={{ display: "flex", width: 80, height: 80, marginRight: 22, borderRadius: 16, overflow: "hidden", background: OG.tint }}>
-            {/* eslint-disable-next-line @next/next/no-img-element -- Satori renders plain <img>. */}
-            <img src={photo} alt="" width={80} height={80} />
+        <div style={{ display: "flex", alignItems: "flex-end", justifyContent: "space-between", fontSize: 29 }}>
+          <div style={{ display: "flex", alignItems: "center" }}>
+            <div style={{ display: "flex", width: 88, height: 88, marginRight: 24, borderRadius: 18, overflow: "hidden", background: OG.tint }}>
+              {/* eslint-disable-next-line @next/next/no-img-element -- Satori renders plain <img>. */}
+              <img src={face} alt="" width={88} height={88} />
+            </div>
+            <div style={{ display: "flex", flexDirection: "column" }}>
+              <div style={{ fontWeight: 600 }}>{name}</div>
+              <div style={{ color: OG.soft }}>{date ? `${host}, ${date}` : host}</div>
+            </div>
           </div>
-          <div style={{ display: "flex", flexDirection: "column" }}>
-            <div style={{ fontWeight: 600 }}>{name}</div>
-            <div style={{ color: OG.muted }}>{date ? `${host}, ${date}` : host}</div>
+          <div style={{ display: "flex", flexDirection: "column", width: 250 }}>
+            {LINES.map((width, i) => (
+              <div key={width} style={{ width, height: 10, marginTop: i ? 14 : 0, borderRadius: 5, background: i === LINES.length - 1 ? OG.voice : OG.soft }} />
+            ))}
           </div>
         </div>
       </div>

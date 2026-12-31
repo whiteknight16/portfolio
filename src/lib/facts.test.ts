@@ -67,16 +67,14 @@ test("quick facts: every row derived from the data, in order", () => {
   const facts = buildQuickFacts({ profile, projects, noteCount: 3, now: NOW });
   assert.deepEqual(facts, [
     { label: "Name", items: [{ text: "Harsh Pandey" }] },
-    { label: "Also known as", items: [{ text: "Knight Developer" }] },
+    { label: "Leads", items: [{ text: "Knight Developer" }] },
     { label: "Based in", items: [{ text: "New Delhi, India" }] },
     { label: "What I do", items: [{ text: "AI engineer & builder" }] },
-    { label: "Shipping AI since", items: [{ text: "Mar 2025, 1.5+ years" }] },
-    { label: "Currently", items: [{ text: "Building an AI tutor that teaches live" }] },
     {
       label: "Built",
       items: [1, 2, 3, 4].map((n) => ({ text: `Project ${n}`, href: `/projects/project-${n}` })),
     },
-    { label: "Writing", items: [{ text: "3 notes", href: "/notes" }] },
+    { label: "Writing", items: [{ text: "Technical notes", href: "/notes" }] },
     {
       label: "Find me",
       items: [
@@ -99,20 +97,8 @@ test("quick facts omit rows without data and handle zero or one note", () => {
   const facts = buildQuickFacts({ profile: bare, projects: [], noteCount: 0, now: NOW });
   assert.deepEqual(
     facts.map((f) => f.label),
-    ["Name", "Also known as"],
+    ["Name", "Leads"],
   );
-  const one = buildQuickFacts({ profile, projects: [], noteCount: 1, now: NOW });
-  assert.deepEqual(one.find((f) => f.label === "Writing")?.items, [{ text: "1 note", href: "/notes" }]);
-});
-
-test("quick facts: a start date under six months shows just the month", () => {
-  const facts = buildQuickFacts({
-    profile: { ...profile, career_start_date: "2026-08-01" },
-    projects: [],
-    noteCount: 0,
-    now: NOW,
-  });
-  assert.deepEqual(facts.find((f) => f.label === "Shipping AI since")?.items, [{ text: "Aug 2026" }]);
 });
 
 test("quick facts fall back to the brand name and handle without a profile", () => {
@@ -121,7 +107,7 @@ test("quick facts fall back to the brand name and handle without a profile", () 
     facts.map((f) => [f.label, f.items[0]?.text]),
     [
       ["Name", "Harsh Pandey"],
-      ["Also known as", "Knight Developer"],
+      ["Leads", "Knight Developer"],
     ],
   );
 });
@@ -143,31 +129,31 @@ test("in brief: the six Q&As, templated from the data", () => {
     {
       question: "Who is Harsh Pandey?",
       answer:
-        "Harsh Pandey is an AI engineer & builder based in New Delhi, India, known online as Knight Developer. Harsh Pandey builds AI products and has spent the last 1.5+ years shipping them to production.",
+        "Harsh Pandey is an AI engineer & builder based in New Delhi, India, and leads Knight Developer, which builds websites, web applications and AI products for businesses.",
     },
     {
       question: "What is Knight Developer?",
       answer:
-        "Knight Developer is the online handle of Harsh Pandey, used on k.dev, GitHub and LinkedIn.",
+        "Knight Developer is a software team led by Harsh Pandey. It designs, builds and launches websites, web applications and AI products for businesses. Find it on k.dev, GitHub and LinkedIn.",
     },
     {
-      question: "What has Harsh Pandey built?",
+      question: "What has Knight Developer built?",
       answer:
-        "Personal projects include Project 1, Project 2, Project 3 and Project 4. See all projects at https://www.k.dev/projects.",
+        "Its own products include Project 1, Project 2, Project 3 and Project 4. See all projects at https://www.k.dev/projects.",
     },
     {
       question: "Where does Harsh Pandey work?",
       answer: "Harsh Pandey works as AI Engineer at BerriBot (since Mar 2025).",
     },
     {
-      question: "Can I hire Harsh Pandey?",
+      question: "Can I hire Knight Developer?",
       answer:
-        "Yes. Harsh Pandey takes on contract projects for businesses and is open to engineering roles. Both start with a message at https://www.k.dev/#contact.",
+        "Yes. Knight Developer takes on contract projects for businesses, and Harsh Pandey is open to engineering roles. Both start with a message at https://www.k.dev/#contact.",
     },
     {
       question: "Where does Harsh Pandey write?",
       answer:
-        "Harsh Pandey writes notes at https://www.k.dev/notes (3 so far) and shares them on LinkedIn. New notes can be received by email.",
+        "Harsh Pandey writes notes at https://www.k.dev/notes and shares them on LinkedIn. New notes can be received by email.",
     },
   ]);
 });
@@ -184,16 +170,16 @@ test("in brief drops what the data doesn't support", () => {
     {
       question: "Who is Harsh Pandey?",
       answer:
-        "Harsh Pandey is an AI engineer & builder, known online as Knight Developer. Harsh Pandey builds AI products.",
+        "Harsh Pandey is an AI engineer & builder, and leads Knight Developer, which builds websites, web applications and AI products for businesses.",
     },
     {
       question: "What is Knight Developer?",
-      answer: "Knight Developer is the online handle of Harsh Pandey, used on k.dev.",
+      answer: "Knight Developer is a software team led by Harsh Pandey. It designs, builds and launches websites, web applications and AI products for businesses. Find it on k.dev.",
     },
     {
-      question: "Can I hire Harsh Pandey?",
+      question: "Can I hire Knight Developer?",
       answer:
-        "Yes. Harsh Pandey takes on contract projects for businesses and is open to engineering roles. Both start with a message at https://www.k.dev/#contact.",
+        "Yes. Knight Developer takes on contract projects for businesses, and Harsh Pandey is open to engineering roles. Both start with a message at https://www.k.dev/#contact.",
     },
   ]);
 });
@@ -203,7 +189,7 @@ test("in brief: no 'Who is' without a title; LinkedIn only when set", () => {
   assert.equal(qas[0].question, "What is Knight Developer?");
   assert.equal(
     qas.find((qa) => qa.question.startsWith("Where does Harsh Pandey write"))?.answer,
-    "Harsh Pandey writes notes at https://www.k.dev/notes (3 so far). New notes can be received by email.",
+    "Harsh Pandey writes notes at https://www.k.dev/notes. New notes can be received by email.",
   );
 });
 
@@ -217,20 +203,20 @@ test("in brief text never leaks emphasis markers or {years}", () => {
       assert.ok(!text.includes("*") && !text.includes("{years}"), text);
     }
   }
-  assert.match(qas[0].answer, /^Harsh Pandey is a Shipping engineer, 1\.5\+ years in based in/);
+  assert.match(qas[0].answer, /^Harsh Pandey is a shipping engineer, 1\.5\+ years in based in/);
 });
 
 test("in brief: client work is named apart from personal projects", () => {
   const answer = (list: Project[]) =>
-    buildInBrief({ ...args, projects: list }).find((qa) => qa.question === "What has Harsh Pandey built?")?.answer;
+    buildInBrief({ ...args, projects: list }).find((qa) => qa.question === "What has Knight Developer built?")?.answer;
   const client: Project = { ...project(9), title: "Quisper.ai", kind: "client" };
   assert.equal(
     answer([client, project(1)]),
-    "For clients, Harsh Pandey has built Quisper.ai. Personal projects include Project 1. See all projects at https://www.k.dev/projects.",
+    "For clients, Knight Developer has built Quisper.ai. Its own products include Project 1. See all projects at https://www.k.dev/projects.",
   );
   assert.equal(
     answer([client]),
-    "For clients, Harsh Pandey has built Quisper.ai. See all projects at https://www.k.dev/projects.",
+    "For clients, Knight Developer has built Quisper.ai. See all projects at https://www.k.dev/projects.",
   );
 });
 

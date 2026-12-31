@@ -33,6 +33,9 @@ export type LinkedQA = QA & { parts: AnswerPart[] };
 const listParts = (items: AnswerPart[]): AnswerPart[] =>
   items.flatMap((item, i) => (i === 0 ? [item] : [{ text: i === items.length - 1 ? " and " : ", " }, item]));
 
+/** "Full-stack engineer" as it reads inside a sentence; "AI engineer" stays as it is. */
+const midSentence = (text: string) => (/^[A-Z][a-z]/.test(text) ? text[0].toLowerCase() + text.slice(1) : text);
+
 /** Profile text with `{years}` filled and `*` markers removed, trimmed; `""` when blank. */
 const clean = (text: string | null | undefined, years: string | null) =>
   stripEmphasis(fillYears(text ?? "", years)).trim();
@@ -57,30 +60,18 @@ export function buildQuickFacts(args: {
   now?: Date;
 }): QuickFact[] {
   const { profile, projects, noteCount, now = new Date() } = args;
-  const { years, name, handle, title, location } = who(profile, now);
-  const start = profile?.career_start_date;
-  const building = clean(profile?.now?.building, years);
+  const { name, handle, title, location } = who(profile, now);
 
   const rows: [string, FactItem[]][] = [
     ["Name", [{ text: name }]],
-    ["Also known as", [{ text: handle }]],
+    ["Leads", [{ text: handle }]],
     ["Based in", location ? [{ text: location }] : []],
     ["What I do", title ? [{ text: title }] : []],
-    [
-      "Shipping AI since",
-      start
-        ? [{ text: [monthYear(start), years && `${years} years`].filter(Boolean).join(", ") }]
-        : [],
-    ],
-    ["Currently", building ? [{ text: `Building ${building}` }] : []],
     [
       "Built",
       projects.slice(0, MAX_BUILT).map((p) => ({ text: p.title, href: `/projects/${p.slug}` })),
     ],
-    [
-      "Writing",
-      noteCount > 0 ? [{ text: `${noteCount} ${noteCount === 1 ? "note" : "notes"}`, href: "/notes" }] : [],
-    ],
+    ["Writing", noteCount > 0 ? [{ text: "Technical notes", href: "/notes" }] : []],
     ["Find me", socialLinks(profile?.socials).map(({ label, href }) => ({ text: label, href }))],
   ];
   return rows.filter(([, items]) => items.length > 0).map(([label, items]) => ({ label, items }));
@@ -116,10 +107,7 @@ export function buildInBrief(args: {
       parts: [
         {
           text:
-            `${name} is ${indefiniteArticle(title)} ${title}${location ? ` based in ${location}` : ""}, known online as ${handle}. ` +
-            (years
-              ? `${name} builds AI products and has spent the last ${years} years shipping them to production.`
-              : `${name} builds AI products.`),
+            `${name} is ${indefiniteArticle(title)} ${midSentence(title)}${location ? ` based in ${location}` : ""}, and leads ${handle}, which builds websites, web applications and AI products for businesses.`,
         },
       ],
     });
@@ -127,17 +115,17 @@ export function buildInBrief(args: {
   qas.push({
     question: `What is ${handle}?`,
     parts: [
-      { text: `${handle} is the online handle of ${name}, used on ` },
+      { text: `${handle} is a software team led by ${name}. It designs, builds and launches websites, web applications and AI products for businesses. Find it on ` },
       ...listParts([{ text: host }, ...socials.map(({ label, href }) => ({ text: label, href }))]),
       { text: "." },
     ],
   });
   if (projects.length) {
     qas.push({
-      question: `What has ${name} built?`,
+      question: `What has ${handle} built?`,
       parts: [
-        ...(client.length ? [{ text: `For clients, ${name} has built ` }, ...titles(client), { text: ". " }] : []),
-        ...(personal.length ? [{ text: "Personal projects include " }, ...titles(personal), { text: ". " }] : []),
+        ...(client.length ? [{ text: `For clients, ${handle} has built ` }, ...titles(client), { text: ". " }] : []),
+        ...(personal.length ? [{ text: "Its own products include " }, ...titles(personal), { text: ". " }] : []),
         { text: "See all projects", href: "/projects", plain: `See all projects at ${siteUrl}/projects` },
         { text: "." },
       ],
@@ -154,9 +142,9 @@ export function buildInBrief(args: {
     });
   }
   qas.push({
-    question: `Can I hire ${name}?`,
+    question: `Can I hire ${handle}?`,
     parts: [
-      { text: `Yes. ${name} takes on contract projects for businesses and is open to engineering roles. Both start with ` },
+      { text: `Yes. ${handle} takes on contract projects for businesses, and ${name} is open to engineering roles. Both start with ` },
       // Every page with these answers ends with the contact form.
       { text: "a message", href: "#contact", plain: `a message at ${siteUrl}/#contact` },
       { text: "." },
@@ -168,7 +156,6 @@ export function buildInBrief(args: {
       parts: [
         { text: `${name} writes ` },
         { text: "notes", href: "/notes", plain: `notes at ${siteUrl}/notes` },
-        { text: ` (${noteCount} so far)` },
         ...(linkedIn ? [{ text: " and shares them on " }, { text: "LinkedIn", href: linkedIn.href }] : []),
         { text: ". New notes can be received by email." },
       ],

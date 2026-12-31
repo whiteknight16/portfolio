@@ -21,12 +21,12 @@ type WaveformProps = {
 const BAR = 3;
 const HISTORY = 240;
 const TICK = 1 / 60;
-const QUIET = [195, 187, 217];
-const TALK = [90, 75, 140];
-const PEAK = "rgb(229 111 53)";
+const QUIET = [179, 202, 189];
+const TALK = [20, 115, 90];
+const PEAK = "rgb(240 174 53)";
 /** Dark blocks (`from="left"`, the contact form) start from a colour that shows on ink. */
-const QUIET_ON_INK = [74, 62, 118];
-const TALK_ON_INK = [150, 134, 205];
+const QUIET_ON_INK = [36, 84, 68];
+const TALK_ON_INK = [120, 190, 164];
 
 const mix = (a: number[], b: number[], t: number) =>
   `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * t)).join(" ")})`;

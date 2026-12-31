@@ -82,7 +82,7 @@ export function SocialLinks({ socials, className, iconClassName }: SocialLinksPr
           target="_blank"
           rel="noopener noreferrer"
           aria-label={label}
-          className="text-muted-foreground transition-colors hover:text-foreground"
+          className="focus-ring rounded-sm transition-opacity hover:opacity-70"
         >
           <Icon className={cn("size-5", iconClassName)} />
         </a>

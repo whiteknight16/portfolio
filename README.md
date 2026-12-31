@@ -9,8 +9,8 @@ changes needed to update content.
 
 - **Public site**: home, about, project case studies, Notes (short write-ups
   with tags, an RSS feed and generated share cards), a newsletter subscribe
-  form, contact form, résumé link, a homepage that answers questions out loud (captions and a
-  sound wave), fully responsive.
+  form, contact form, résumé link, a 3D homepage that answers questions with captions and a
+  moving sound wave (a plain version without WebGL or with reduced motion), fully responsive.
 - **Admin CMS** (`/admin`): single-user Supabase Auth login. Manage profile
   and socials, toggle/reorder homepage sections, projects, work experience,
   skills, achievements, education, notes (rich-text editor), newsletter
@@ -108,11 +108,12 @@ elsewhere, set `resume_url` on the profile in `/admin` to a full URL.
 ## Admin usage
 
 The questions and answers in the homepage conversation are not in the admin:
-they live in `src/lib/voice-copy.ts`.
+they live in `src/lib/voice-copy.ts`. The 3D is described in
+`docs/superpowers/specs/2026-12-31-3d-homepage-design.md`.
 
 1. Log in at `/admin/login` with the admin account you created in Supabase.
 2. From the dashboard you can manage:
-   - **Profile** — name, headline, tagline, bio, Now card, highlights,
+   - **Profile** — name, headline, tagline, bio,
      socials, résumé URL. (The photos are
      `public/harsh-pandey-at-event.webp` and the face crop
      `public/harsh-pandey.webp`; share images use the JPEGs in
@@ -121,7 +122,7 @@ they live in `src/lib/voice-copy.ts`.
    - **Projects** — case studies, client or personal, screen recording or
      cover image, tags, published/draft state.
    - **Experience** — work history entries.
-   - **Skills** — grouped skill tags.
+   - **Skills** — grouped skill tags, for search engines only (not shown on the site).
    - **Achievements** — notable accomplishments.
    - **Education** — schools/degrees.
    - **Notes** — notes with a rich-text (Tiptap) editor, tags, an optional
@@ -173,5 +174,5 @@ with `supabase/setup.sql`, plus `0007` and `0008` if it was created before those
    `<link rel="canonical" href="https://www.knightdeveloper.com">`.
 
 If the public pages ever run against a database without migration 0006, they
-degrade instead of crashing (no Now card, highlights, work tags or "short
+degrade instead of crashing (no work tags or "short
 version"); the admin's new fields and Subscribers do need 0006.

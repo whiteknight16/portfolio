@@ -5,7 +5,7 @@ import type { Experience } from "@/lib/types";
 import { jobs } from "@/lib/work-view";
 
 /**
- * "Where I've worked": jobs, newest first, kept apart from client work.
+ * "Experience": jobs, newest first, kept apart from client work.
  * `home` shows each job's first highlight and links to About; `full` (About)
  * shows every highlight. Renders nothing without jobs.
  */
@@ -25,9 +25,9 @@ export function Work({
     <section id={id} className="scroll-mt-6 pt-[clamp(72px,9vw,140px)]">
       <Container>
         <SectionHeading
-          title="Where I've worked"
+          title="Experience"
           href={home ? "/about#work" : undefined}
-          linkLabel={home ? "Full story" : undefined}
+          linkLabel={home ? "Full history" : undefined}
         />
         <ol className="grid gap-[clamp(34px,3.6vw,54px)]">
           {jobs(experiences).map((job) => (

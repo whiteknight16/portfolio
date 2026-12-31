@@ -1,17 +1,15 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import { format, parseISO } from "date-fns";
 import { Container } from "@/components/public/container";
 import { Emphasis } from "@/components/public/emphasis";
 import { SocialLinks } from "@/components/public/social-icons";
+import { Tilt } from "@/components/public/tilt";
 import { Achievements } from "@/components/sections/achievements";
+import { Built } from "@/components/sections/built";
 import { Contact } from "@/components/sections/contact";
 import { EducationSection } from "@/components/sections/education";
-import { NowCard } from "@/components/sections/now-card";
-import { ProofStrip } from "@/components/sections/proof-strip";
 import { QuickFacts } from "@/components/sections/quick-facts";
 import { ShortAnswers } from "@/components/sections/short-answers";
-import { Skills } from "@/components/sections/skills";
 import { Work } from "@/components/sections/work";
 import { JsonLd } from "@/components/seo/json-ld";
 import { getExperiences, getNotesVisible, getProfile, getPublishedPosts, getPublishedProjects } from "@/lib/content";
@@ -54,7 +52,7 @@ export default async function AboutPage() {
   const bio = fillYears(profile?.bio ?? "", years).trim();
   const paragraphs = bio ? bio.split(/\n{2,}/).map((p) => p.trim()).filter(Boolean) : [];
   const tagline = fillYears(profile?.tagline ?? "", years).trim();
-  const nowStamp = profile?.now_updated_at ?? null;
+  const title = fillYears(profile?.title || brand.headline, years).trim();
   const resume = profile?.resume_url?.trim() || null;
   const noteCount = showNotes ? posts.length : 0;
   const facts = buildQuickFacts({ profile, projects, noteCount });
@@ -66,57 +64,60 @@ export default async function AboutPage() {
       <JsonLd data={buildBreadcrumbJsonLd(siteUrl, [{ name: "About", path: "/about" }])} />
       {inBrief.length > 0 ? <JsonLd data={buildFaqPageJsonLd(inBrief)} /> : null}
 
-      <Container className="pt-[clamp(28px,4vw,56px)]">
-        <div className="grid items-start gap-x-[clamp(28px,5vw,90px)] gap-y-8 md:grid-cols-[minmax(0,1fr)_clamp(320px,42vw,640px)]">
-          <div>
-            <h1 className="type-page text-balance">{name}</h1>
-            <p className="mt-4 text-[clamp(18px,1.6vw,23px)] text-muted-foreground">Known online as {handle}</p>
-            {tagline ? (
-              <p className="mt-7 text-[clamp(20px,1.8vw,27px)] leading-[1.35] font-medium tracking-[-0.012em] text-pretty">
-                <Emphasis text={tagline} />
-              </p>
-            ) : null}
-            {paragraphs.length > 0 ? (
-              <div className="type-body mt-6 max-w-[64ch] space-y-4 text-pretty">
-                {paragraphs.map((p, i) => (
-                  <p key={i}>
-                    <Emphasis text={p} />
-                  </p>
-                ))}
-              </div>
-            ) : null}
-            <div className="mt-7 flex flex-wrap items-center gap-x-7 gap-y-4">
-              {resume ? (
-                <a
-                  href={resume}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="focus-ring rounded-xl bg-ink px-5 py-3 font-semibold text-ground transition-opacity hover:opacity-90"
-                >
-                  Résumé (PDF)
-                </a>
+      <div data-band className="on-dark relative overflow-hidden rounded-b-[28px] bg-(--room-green)">
+        <div aria-hidden="true" className="room-light absolute inset-0" />
+        <Container className="relative pt-[calc(var(--nav)+clamp(44px,4vw,56px))] pb-[clamp(48px,6vw,88px)]">
+          <div className="grid items-start gap-x-[clamp(28px,5vw,90px)] gap-y-8 md:grid-cols-[minmax(0,1fr)_clamp(320px,42vw,640px)]">
+            <div>
+              <h1 className="type-page text-balance">{name}</h1>
+              <p className="mt-4 text-[clamp(18px,1.6vw,23px)]">{title}, leading {handle}</p>
+              {tagline ? (
+                <p className="mt-7 text-[clamp(20px,1.8vw,27px)] leading-[1.35] font-medium tracking-[-0.012em] text-pretty">
+                  <Emphasis text={tagline} />
+                </p>
               ) : null}
-              <SocialLinks socials={profile?.socials ?? null} className="gap-5" iconClassName="size-6" />
+              {paragraphs.length > 0 ? (
+                <div className="type-body mt-6 max-w-[64ch] space-y-4 text-pretty">
+                  {paragraphs.map((p, i) => (
+                    <p key={i}>
+                      <Emphasis text={p} />
+                    </p>
+                  ))}
+                </div>
+              ) : null}
+              <div className="mt-7 flex flex-wrap items-center gap-x-7 gap-y-4">
+                {resume ? (
+                  <a
+                    href={resume}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="focus-ring press rounded-xl bg-voice px-5 py-3 font-semibold text-ink"
+                  >
+                    Résumé (PDF)
+                  </a>
+                ) : null}
+                <SocialLinks socials={profile?.socials ?? null} className="gap-5" iconClassName="size-6" />
+              </div>
             </div>
-            <NowCard profile={profile} updated={nowStamp ? format(parseISO(nowStamp), "MMMM yyyy") : null} />
+            <Tilt degrees={6} className="max-md:-order-1">
+              <Image
+                src={sitePhoto.src}
+                alt={sitePhoto.alt}
+                width={sitePhoto.width}
+                height={sitePhoto.height}
+                preload
+                sizes="(min-width: 768px) 42vw, 92vw"
+                className="w-full rounded-panel border-[10px] border-voice bg-tint"
+              />
+            </Tilt>
           </div>
-          <Image
-            src={sitePhoto.src}
-            alt={sitePhoto.alt}
-            width={sitePhoto.width}
-            height={sitePhoto.height}
-            preload
-            sizes="(min-width: 768px) 42vw, 92vw"
-            className="w-full rounded-panel bg-tint max-md:-order-1"
-          />
-        </div>
-      </Container>
+        </Container>
+      </div>
 
-      <ProofStrip profile={profile} />
+      <Built projects={projects} />
       <Work experiences={experiences} variant="full" id="work" />
       <ShortAnswers qas={inBrief} />
       <QuickFacts facts={facts} />
-      <Skills />
       {/* Side by side from lg; either one alone takes the full width. */}
       <Container className="grid grid-cols-1 lg:grid-cols-2 lg:gap-x-[clamp(48px,6vw,100px)] lg:[&>*:only-child]:col-span-2">
         <Achievements />

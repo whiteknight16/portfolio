@@ -1,58 +1,38 @@
 import { ImageResponse } from "next/og";
-import { OG, OG_SIZE, OgWave } from "@/components/og/og-parts";
+import { OG, OG_SIZE } from "@/components/og/og-parts";
 import { brand, siteUrl } from "@/lib/config";
 import { urlHost } from "@/lib/note-view";
-import { loadOgFonts, loadOgPhoto } from "@/lib/og-fonts";
+import { loadOgFonts, loadOgPicture } from "@/lib/og-fonts";
 
 /**
- * The site's default share image: name, what Harsh does, the wave and the
- * photo. Pages that set their own `openGraph` metadata reference it explicitly
- * (`defaultOgImages`). Static: rendered once at build time.
+ * The site's default share image: what Knight Developer builds, beside the 3D
+ * website from the homepage. Pages that set their own `openGraph` metadata
+ * reference it explicitly (`defaultOgImages`). Static: rendered once at build
+ * time. The picture is a 1200×630 photo of the homepage without its words, so
+ * take it again when the 3D website changes.
  */
-export const alt = `${brand.name}, ${brand.headline}, known online as ${brand.handle}`;
+export const alt = `Websites, apps and AI products by ${brand.handle}, led by ${brand.name}`;
 export const size = OG_SIZE;
 export const contentType = "image/png";
 
 export default async function Image() {
-  const [fonts, photo] = await Promise.all([loadOgFonts(), loadOgPhoto()]);
+  const [fonts, picture] = await Promise.all([loadOgFonts(), loadOgPicture("website")]);
 
   return new ImageResponse(
     (
-      <div
-        style={{
-          width: "100%",
-          height: "100%",
-          display: "flex",
-          background: OG.ground,
-          color: OG.ink,
-          fontFamily: "Mona Sans",
-        }}
-      >
-        <div
-          style={{
-            display: "flex",
-            flexDirection: "column",
-            justifyContent: "space-between",
-            width: 560,
-            padding: "56px 0 56px 56px",
-          }}
-        >
-          <div style={{ display: "flex", flexDirection: "column" }}>
-            <div style={{ display: "flex", flexDirection: "column", fontSize: 128, fontWeight: 600, lineHeight: 0.94, letterSpacing: "-0.045em" }}>
-              {brand.name.split(" ").map((word) => (
-                <div key={word}>{word}</div>
-              ))}
-            </div>
-            <div style={{ display: "flex", flexDirection: "column", marginTop: 26, fontSize: 29, lineHeight: 1.3, color: OG.muted }}>
-              <div>{brand.headline}</div>
-              <div>{`Known online as ${brand.handle}`}</div>
-            </div>
+      <div style={{ width: "100%", height: "100%", display: "flex", position: "relative", background: OG.room, color: OG.ground, fontFamily: "Mona Sans" }}>
+        <img src={picture} alt="" width={1200} height={630} style={{ position: "absolute", top: 0, left: 0 }} />
+        <div style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", width: 660, padding: "58px 0 56px 60px" }}>
+          <div style={{ display: "flex", fontSize: 34, fontWeight: 600, letterSpacing: "-0.02em" }}>{brand.handle}</div>
+          <div style={{ display: "flex", flexDirection: "column", fontSize: 84, fontWeight: 800, lineHeight: 0.98, letterSpacing: "-0.035em" }}>
+            {["Websites,", "apps and AI", "products"].map((line) => (
+              <div key={line}>{line}</div>
+            ))}
           </div>
-          <OgWave width={460} height={110} seed={2} />
-          <div style={{ display: "flex", fontSize: 28, fontWeight: 600 }}>{urlHost(siteUrl) ?? siteUrl}</div>
-        </div>
-        <div style={{ display: "flex", width: 640, height: 630, background: OG.tint }}>
-          <img src={photo} alt="" width={640} height={630} />
+          <div style={{ display: "flex", flexDirection: "column", fontSize: 28, lineHeight: 1.35 }}>
+            <div style={{ color: OG.soft }}>{`Led by ${brand.name}`}</div>
+            <div style={{ fontWeight: 600 }}>{urlHost(siteUrl) ?? siteUrl}</div>
+          </div>
         </div>
       </div>
     ),

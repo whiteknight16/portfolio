@@ -104,7 +104,7 @@ export function ProfileForm({ profile }: { profile: Profile | null }) {
               defaultValue={profile?.career_start_date ?? ""}
             />
             <p className="text-xs text-muted-foreground">
-              First full-time role. Years on the site are counted from here.
+              First full-time role. Only used where the text above has {"{years}"}.
             </p>
           </div>
         </CardContent>
@@ -114,7 +114,7 @@ export function ProfileForm({ profile }: { profile: Profile | null }) {
         <CardHeader>
           <CardTitle>Now</CardTitle>
           <CardDescription>
-            What you are up to right now. Saving a change stamps the “updated” date.
+            Kept here for you. The site no longer shows this, because it goes out of date.
           </CardDescription>
         </CardHeader>
         <CardContent className="grid grid-cols-1 gap-4 sm:grid-cols-3">
@@ -137,7 +137,7 @@ export function ProfileForm({ profile }: { profile: Profile | null }) {
         <CardHeader>
           <CardTitle>Highlights</CardTitle>
           <CardDescription>
-            The first cell, years of experience, is automatic.
+            Kept here for you. The site no longer shows these, because they go out of date.
           </CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col gap-3">

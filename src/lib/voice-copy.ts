@@ -1,7 +1,7 @@
 /**
- * What the homepage says out loud: the questions a visitor can ask and
- * Harsh's answers. Edit the words here. (The opening line is the profile
- * headline from the admin.)
+ * What the homepage says out loud: the questions a visitor can ask and the
+ * answers. Edit the words here. (The opening line is the profile headline from
+ * the admin.) "We" is Knight Developer; "I" is Harsh.
  */
 
 export type VoiceAnswer = {
@@ -11,28 +11,48 @@ export type VoiceAnswer = {
   link?: { label: string; href: string };
 };
 
+/** Told further down the homepage while the 3D website comes apart, one layer at a time. */
+export const LAYERS = [
+  {
+    title: "The interface",
+    text: "Websites and apps designed for phones first, so visitors understand what you offer and what to do next.",
+  },
+  {
+    title: "The backend",
+    text: "Accounts, forms, uploads and admin panels. Files are checked by what they really are, and duplicates are caught before your team sees them.",
+  },
+  {
+    title: "The data and the AI",
+    text: "Records your team can filter and export, and AI assistants whose figures are checked before anyone sees them.",
+  },
+  {
+    title: "One team for the whole product",
+    text: "We design, build and connect every layer, then hand it over in a form your staff can run.",
+  },
+] as const;
+
 export const VOICE_ANSWERS: VoiceAnswer[] = [
   {
-    question: "Who I am",
+    question: "What do you do?",
     answer:
-      "I'm Harsh, an AI product engineer in Delhi. I take over jobs a person used to do, end to end, with AI that speaks and listens while it works.",
-    link: { label: "More about me", href: "/about" },
+      "We build websites, web applications and AI products for businesses. We handle the whole job: requirements, design, development, launch and handover.",
+    link: { label: "About Harsh", href: "/about" },
   },
   {
     question: "What have you built?",
     answer:
-      "For clients, a live assistant for IVF counsellors, a site for motorcycle trips, and a college's official website. At work, an AI tutor and an AI interviewer. On my own, Squire, a habit tracker you play like a game.",
-    link: { label: "See the work", href: "/#work" },
+      "For clients, a motorcycle trip company's website and application system, and a live assistant for IVF counsellors. Our own products include Squire, a habit tracker, and Interview Genie, a career tool.",
+    link: { label: "View projects", href: "/#work" },
+  },
+  {
+    question: "How do you work?",
+    answer:
+      "We start with the people who will use it and agree on what it has to do. Then we build it, put it live, and hand it over in a form your team can run without a developer.",
+    link: { label: "See the layers", href: "/#layers" },
   },
   {
     question: "Can we work together?",
-    answer:
-      "Yes, in two ways. Bring me a project and I'll build it from first call to launch. Or talk to me about a role on your team.",
-    link: { label: "See both ways", href: "/#hire" },
-  },
-  {
-    question: "What's hard about voice?",
-    answer:
-      "The failures that only appear in production. Sessions drop, audio lags, people reconnect halfway through a sentence. I stay for the part where it breaks.",
+    answer: "Yes. Knight Developer takes on contract projects for businesses, and I'm open to engineering roles. Send us the details and we'll reply by email.",
+    link: { label: "Get in touch", href: "/#contact" },
   },
 ];

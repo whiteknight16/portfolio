@@ -12,7 +12,7 @@ import { buildBreadcrumbJsonLd } from "@/lib/seo";
 // Reads published notes straight from the database on every request.
 export const dynamic = "force-dynamic";
 
-const DESCRIPTION = "What I'm building, what goes wrong, and what I'm learning next.";
+const DESCRIPTION = "Technical notes from building and running software.";
 
 export async function generateMetadata(): Promise<Metadata> {
   const [profile, sections, showNotes] = await Promise.all([getProfile(), getEnabledSections(), getNotesVisible()]);
@@ -36,11 +36,11 @@ export default async function NotesPage() {
   return (
     <>
       <JsonLd data={buildBreadcrumbJsonLd(siteUrl, [{ name: "Notes", path: "/notes" }])} />
-      <PageIntro title="Notes" text={DESCRIPTION} />
+      <PageIntro title="Notes" text={DESCRIPTION} picture="request" />
       <Container className="pt-[clamp(32px,4vw,64px)]">
         {posts.length > 0 ? <NotesList posts={posts.map(noteRowData)} /> : null}
         <SubscribePanel
-          title={posts.length > 0 ? "Get the next note" : "Get the first note"}
+          title="Subscribe to new notes"
           source="/notes"
           className={posts.length > 0 ? "mt-12" : undefined}
         />

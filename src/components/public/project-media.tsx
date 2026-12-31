@@ -11,8 +11,8 @@ type ProjectMediaProps = {
   cover: string | null;
   sizes: string;
   className?: string;
-  /** Load the cover with the page, for media that starts out hidden. */
-  eager?: boolean;
+  /** Fetch the recording only when it plays, for media that may never be shown. */
+  onDemand?: boolean;
 };
 
 /**
@@ -21,16 +21,16 @@ type ProjectMediaProps = {
  * A recording that can't be played gives way to the cover.
  * Visitors who prefer reduced motion start it themselves.
  */
-export function ProjectMedia({ title, recording, cover, sizes, className, eager }: ProjectMediaProps) {
+export function ProjectMedia({ title, recording, cover, sizes, className, onDemand }: ProjectMediaProps) {
   const [broken, setBroken] = useState(false);
   const frame = cn("overflow-hidden rounded-xl bg-ink/5", className);
   if (recording && !broken) {
-    return <Recording title={title} src={recording} poster={cover} className={frame} onBroken={() => setBroken(true)} />;
+    return <Recording title={title} src={recording} poster={cover} className={frame} onDemand={onDemand} onBroken={() => setBroken(true)} />;
   }
   if (!cover) return null;
   return (
     <div className={frame}>
-      <ContentImage src={cover} alt={`${title} screenshot`} width={1200} height={750} sizes={sizes} loading={eager ? "eager" : "lazy"} className="size-full object-cover" />
+      <ContentImage src={cover} alt={`${title} screenshot`} width={1200} height={750} sizes={sizes} className="size-full object-cover" />
     </div>
   );
 }
@@ -40,12 +40,14 @@ function Recording({
   src,
   poster,
   className,
+  onDemand,
   onBroken,
 }: {
   title: string;
   src: string;
   poster: string | null;
   className: string;
+  onDemand?: boolean;
   onBroken: () => void;
 }) {
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -87,7 +89,7 @@ function Recording({
         muted
         loop
         playsInline
-        preload="metadata"
+        preload={onDemand ? "none" : "metadata"}
         aria-label={`Screen recording of ${title}`}
         onError={onBroken}
         onPlay={() => setPlaying(true)}
