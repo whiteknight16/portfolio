@@ -21,9 +21,10 @@ const LABEL = "mb-2 block font-semibold";
 
 /**
  * The contact form beside a wave that moves as the visitor
- * types. Links marked `data-contact-kind` (the "Two ways" buttons) preselect
+ * types. Links marked `data-contact-kind` (on About) preselect
  * what the message is about. A failed send keeps everything that was typed.
- * With `stage` (the homepage) the 3D website floats beside it and stirs.
+ * With `stage` (the homepage) the 3D website floats beside it and stirs, and
+ * the form is for projects only: roles are discussed on About.
  */
 export function Contact({ email, stage = false }: { email: string | null; stage?: boolean }) {
   // `action` serves visitors without JavaScript; `sent` is the result of `onSubmit`.
@@ -96,7 +97,7 @@ export function Contact({ email, stage = false }: { email: string | null; stage?
             Contact
           </h2>
           <p className="mt-4 max-w-[36ch] text-[clamp(18px,1.5vw,22px)] leading-[1.45] text-pretty">
-            Tell us about your project, or a role for Harsh. We&apos;ll reply by email.
+            {stage ? "Tell us about your project. We'll reply by email." : "Tell us about your project, or a role for Harsh. We'll reply by email."}
           </p>
           {email ? (
             <p className="mt-3 text-[17px]">
@@ -125,24 +126,28 @@ export function Contact({ email, stage = false }: { email: string | null; stage?
             stage && "side:w-[52%] side:p-[clamp(20px,2.2vw,32px)]",
           )}
         >
-          <fieldset className="grid grid-cols-2 gap-2.5 lg:col-span-2">
-            <legend className={LABEL}>Subject</legend>
-            {KINDS.map(({ value, label }) => (
-              <label key={value} className="relative cursor-pointer">
-                <input
-                  type="radio"
-                  name="kind"
-                  value={value}
-                  checked={kind === value}
-                  onChange={() => setKind(value)}
-                  className="peer absolute inset-0 size-full cursor-pointer opacity-0"
-                />
-                <span className="block rounded-xl bg-tint px-4 py-3 text-center font-medium transition-colors peer-checked:bg-ink peer-checked:text-ground peer-focus-visible:outline-3 peer-focus-visible:outline-offset-3 peer-focus-visible:outline-talk">
-                  {label}
-                </span>
-              </label>
-            ))}
-          </fieldset>
+          {stage ? (
+            <input type="hidden" name="kind" value="project" />
+          ) : (
+            <fieldset className="grid grid-cols-2 gap-2.5 lg:col-span-2">
+              <legend className={LABEL}>Subject</legend>
+              {KINDS.map(({ value, label }) => (
+                <label key={value} className="relative cursor-pointer">
+                  <input
+                    type="radio"
+                    name="kind"
+                    value={value}
+                    checked={kind === value}
+                    onChange={() => setKind(value)}
+                    className="peer absolute inset-0 size-full cursor-pointer opacity-0"
+                  />
+                  <span className="block rounded-xl bg-tint px-4 py-3 text-center font-medium transition-colors peer-checked:bg-ink peer-checked:text-ground peer-focus-visible:outline-3 peer-focus-visible:outline-offset-3 peer-focus-visible:outline-talk">
+                    {label}
+                  </span>
+                </label>
+              ))}
+            </fieldset>
+          )}
 
           <Field id="contact-name" label="Your name">
             <input id="contact-name" name="name" autoComplete="name" required defaultValue={state.values?.name} className={FIELD} />

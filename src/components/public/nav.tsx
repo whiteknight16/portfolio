@@ -12,8 +12,8 @@ type SiteNavProps = {
 
 /**
  * The site's links. Short enough to fit a phone, so there is no menu to open.
- * Your name is the link home on every page except the homepage, where it is
- * already the headline.
+ * The site's name is the link home on every page except the homepage, where it
+ * is already the headline.
  */
 export function SiteNav({ name, showNotes }: SiteNavProps) {
   const pathname = usePathname();

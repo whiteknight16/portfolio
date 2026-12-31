@@ -7,8 +7,8 @@ import { brand } from "@/lib/config";
  */
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: `${brand.name} (${brand.handle})`,
-    short_name: brand.name,
+    name: brand.handle,
+    short_name: brand.handle,
     description: brand.subline,
     start_url: "/",
     display: "browser",

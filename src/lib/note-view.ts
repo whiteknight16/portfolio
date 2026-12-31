@@ -134,14 +134,14 @@ export function noteAuthor(profile: Profile | null, now: Date = new Date()): Not
 }
 
 /**
- * A note page's metadata: "{title} — {name}", the excerpt as description
+ * A note page's metadata: "{title} | {name}" (the site's name), the excerpt as description
  * (left out when blank), canonical `/notes/{slug}` (plus the RSS feed link,
  * which a page-level `alternates` would otherwise drop), an article Open Graph
  * entry (shared site name/locale, published and modified times) whose image
  * is the cover or the generated card, and a large Twitter card. Relative URLs resolve against the root layout's `metadataBase`.
  */
 export function noteMetadata(post: Post, site: { siteUrl: string; name: string }): Metadata {
-  const title = `${post.title} — ${site.name}`;
+  const title = `${post.title} | ${site.name}`;
   const description = post.excerpt.trim() || undefined;
   const image = noteImageUrl(site.siteUrl, post);
   const path = `/notes/${post.slug}`;

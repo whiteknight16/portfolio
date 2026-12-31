@@ -29,7 +29,7 @@ export function ProfileForm({ profile }: { profile: Profile | null }) {
         <CardHeader>
           <CardTitle>Who you are</CardTitle>
           <CardDescription>
-            Name, title and the copy shown at the top of your site.
+            The headline is for the homepage (Knight Developer). Your name, title, tagline and bio are for About.
           </CardDescription>
         </CardHeader>
         <CardContent className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -43,11 +43,11 @@ export function ProfileForm({ profile }: { profile: Profile | null }) {
             />
           </div>
           <div className="flex flex-col gap-1.5">
-            <Label htmlFor="handle">Handle</Label>
+            <Label htmlFor="handle">Site and business name</Label>
             <Input
               id="handle"
               name="handle"
-              placeholder="e.g. harsh"
+              placeholder="e.g. Knight Developer"
               defaultValue={profile?.handle ?? ""}
             />
           </div>
@@ -65,7 +65,7 @@ export function ProfileForm({ profile }: { profile: Profile | null }) {
             <Input
               id="headline"
               name="headline"
-              placeholder="One-line summary shown under your name"
+              placeholder="What the business does, in one sentence"
               defaultValue={profile?.headline ?? ""}
             />
             <p className="text-xs text-muted-foreground">

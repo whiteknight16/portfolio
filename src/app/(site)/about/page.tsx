@@ -9,6 +9,7 @@ import { Built } from "@/components/sections/built";
 import { Contact } from "@/components/sections/contact";
 import { EducationSection } from "@/components/sections/education";
 import { QuickFacts } from "@/components/sections/quick-facts";
+import { Roles } from "@/components/sections/roles";
 import { ShortAnswers } from "@/components/sections/short-answers";
 import { Work } from "@/components/sections/work";
 import { JsonLd } from "@/components/seo/json-ld";
@@ -26,7 +27,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const name = profile?.full_name || brand.name;
   const years = formatExperienceYears(profile?.career_start_date ?? null);
   const description = firstSentence(fillYears(profile?.bio ?? "", years)) || brand.subline;
-  const title = `About — ${name}`;
+  const title = `${name}, founder of ${profile?.handle || brand.handle}`;
 
   return {
     title,
@@ -52,7 +53,7 @@ export default async function AboutPage() {
   const bio = fillYears(profile?.bio ?? "", years).trim();
   const paragraphs = bio ? bio.split(/\n{2,}/).map((p) => p.trim()).filter(Boolean) : [];
   const tagline = fillYears(profile?.tagline ?? "", years).trim();
-  const title = fillYears(profile?.title || brand.headline, years).trim();
+  const title = fillYears(profile?.title || brand.headline, years).trim().replace(/\.+$/, "");
   const resume = profile?.resume_url?.trim() || null;
   const noteCount = showNotes ? posts.length : 0;
   const facts = buildQuickFacts({ profile, projects, noteCount });
@@ -70,7 +71,7 @@ export default async function AboutPage() {
           <div className="grid items-start gap-x-[clamp(28px,5vw,90px)] gap-y-8 md:grid-cols-[minmax(0,1fr)_clamp(320px,42vw,640px)]">
             <div>
               <h1 className="type-page text-balance">{name}</h1>
-              <p className="mt-4 text-[clamp(18px,1.6vw,23px)]">{title}, leading {handle}</p>
+              <p className="mt-4 text-[clamp(18px,1.6vw,23px)]">Founder of {handle}. {title}.</p>
               {tagline ? (
                 <p className="mt-7 text-[clamp(20px,1.8vw,27px)] leading-[1.35] font-medium tracking-[-0.012em] text-pretty">
                   <Emphasis text={tagline} />
@@ -123,6 +124,7 @@ export default async function AboutPage() {
         <Achievements />
         <EducationSection />
       </Container>
+      <Roles />
       <Contact email={profile?.email || null} />
     </>
   );

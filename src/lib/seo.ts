@@ -3,7 +3,7 @@
  * origin as a parameter so it stays framework-free and unit-testable.
  */
 
-import type { QA, QuickFact } from "./facts.ts";
+import { agencyDescription, type QA, type QuickFact } from "./facts.ts";
 import {
   dateRange,
   fillYears,
@@ -15,10 +15,10 @@ import {
 import { htmlToMarkdown } from "./html-text.ts";
 import { noteUpdatedDate, safeHttpUrl, sourceCard, tldrLines } from "./note-view.ts";
 import type { Experience, Post, Profile, Project } from "./types.ts";
-import { sitePortrait } from "./config.ts";
+import { brand, sitePortrait } from "./config.ts";
+import { agencyProfiles } from "./socials.ts";
 import { jobs, projectKind } from "./work-view.ts";
 
-const DEFAULT_HANDLE = "Knight Developer";
 const SOCIAL_ORDER = ["linkedin", "github", "youtube", "instagram", "twitter", "website"] as const;
 
 const clean = (text: string, years: string | null) => stripEmphasis(fillYears(text, years));
@@ -31,6 +31,29 @@ function socialUrls(profile: Profile | null): string[] {
   return SOCIAL_ORDER.map((k) => profile.socials[k]).filter((v): v is string => !!v);
 }
 
+/**
+ * The business the site belongs to. Kept apart from its founder (`#person`),
+ * so search engines read "Knight Developer" as a company and not as another
+ * name for Harsh.
+ */
+export function buildOrganizationJsonLd(siteUrl: string, profile: Profile | null): Record<string, unknown> {
+  const handle = profile?.handle || brand.handle;
+  const ld: Record<string, unknown> = {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    "@id": `${siteUrl}/#organization`,
+    name: handle,
+    alternateName: handleSlug(handle),
+    url: siteUrl,
+    logo: `${siteUrl}/icons/icon-512.png`,
+    description: agencyDescription(profile),
+    founder: { "@id": `${siteUrl}/#person` },
+  };
+  const profiles = agencyProfiles(profile).map(({ href }) => href);
+  if (profiles.length) ld.sameAs = profiles;
+  return ld;
+}
+
 export function buildPersonJsonLd(args: {
   siteUrl: string;
   profile: Profile | null;
@@ -40,23 +63,25 @@ export function buildPersonJsonLd(args: {
 }): Record<string, unknown> {
   const { siteUrl, profile, skills, currentCompany, school } = args;
   const years = profile ? formatExperienceYears(profile.career_start_date) : null;
-  const handle = profile?.handle || DEFAULT_HANDLE;
   const ld: Record<string, unknown> = {
     "@context": "https://schema.org",
     "@type": "Person",
     "@id": `${siteUrl}/#person`,
-    name: profile?.full_name ?? "Harsh Pandey",
-    alternateName: [handle, handleSlug(handle)],
-    url: siteUrl,
+    name: profile?.full_name || brand.name,
+    url: `${siteUrl}/about`,
   };
   if (profile) {
     if (profile.title) ld.jobTitle = clean(profile.title, years);
-    if (profile.headline) ld.description = clean(profile.headline, years);
+    if (profile.tagline) ld.description = clean(profile.tagline, years);
   }
   ld.image = absolute(siteUrl, sitePortrait.src);
-  ld.sameAs = socialUrls(profile);
+  const agency = new Set(agencyProfiles(profile).map(({ href }) => href));
+  ld.sameAs = socialUrls(profile).filter((url) => !agency.has(url));
   ld.knowsAbout = skills;
-  if (currentCompany) ld.worksFor = { "@type": "Organization", name: currentCompany };
+  ld.worksFor = [
+    { "@id": `${siteUrl}/#organization` },
+    ...(currentCompany ? [{ "@type": "Organization", name: currentCompany }] : []),
+  ];
   if (school) ld.alumniOf = { "@type": "CollegeOrUniversity", name: school };
   return ld;
 }
@@ -68,7 +93,8 @@ export function buildWebsiteJsonLd(siteUrl: string, name: string): Record<string
     "@id": `${siteUrl}/#website`,
     url: siteUrl,
     name,
-    publisher: { "@id": `${siteUrl}/#person` },
+    alternateName: [handleSlug(name), new URL(siteUrl).hostname.replace(/^www\./, "")],
+    publisher: { "@id": `${siteUrl}/#organization` },
   };
 }
 
@@ -98,6 +124,7 @@ export function buildBlogPostingJsonLd(args: {
   ld.datePublished = post.published_at ?? post.created_at;
   ld.dateModified = post.updated_at;
   ld.author = { "@id": `${siteUrl}/#person` };
+  ld.publisher = { "@id": `${siteUrl}/#organization` };
   ld.image = imageUrl;
   if (post.tags.length) ld.keywords = post.tags.join(", ");
   ld.mainEntityOfPage = url;
@@ -123,14 +150,14 @@ export function buildBreadcrumbJsonLd(
   };
 }
 
-/** A project as a web `SoftwareApplication`: made by the site's Person, or contributed to when it is client work. */
+/** A project as a web `SoftwareApplication`: made by the agency, or contributed to when it is client work. */
 export function buildProjectJsonLd(args: {
   siteUrl: string;
   project: Project;
   imageUrl: string;
 }): Record<string, unknown> {
   const { siteUrl, project, imageUrl } = args;
-  const person = { "@id": `${siteUrl}/#person` };
+  const agency = { "@id": `${siteUrl}/#organization` };
   const ld: Record<string, unknown> = {
     "@context": "https://schema.org",
     "@type": "SoftwareApplication",
@@ -141,10 +168,10 @@ export function buildProjectJsonLd(args: {
   ld.applicationCategory = "WebApplication";
   ld.operatingSystem = "Web";
   if (projectKind(project) === "client") {
-    ld.contributor = person;
+    ld.contributor = agency;
   } else {
-    ld.author = person;
-    ld.creator = person;
+    ld.author = agency;
+    ld.creator = agency;
   }
   if (project.tags.length) ld.keywords = project.tags.join(", ");
   ld.image = imageUrl;
@@ -213,11 +240,14 @@ export function buildLlmsTxt(args: {
   showNotes?: boolean;
 }): string {
   const { siteUrl, profile, years, posts, projects, showNotes = true } = args;
-  const name = profile?.full_name ?? "Harsh Pandey";
-  const handle = profile?.handle || DEFAULT_HANDLE;
-  const blocks: string[] = [`# ${name} (${handle})`];
-  if (profile?.headline) blocks.push(`> ${clean(profile.headline, years)}`);
-  if (profile?.bio) blocks.push(clean(profile.bio, years));
+  const name = profile?.full_name || brand.name;
+  const handle = profile?.handle || brand.handle;
+  const blocks: string[] = [
+    `# ${handle}`,
+    `> ${agencyDescription(profile)}`,
+    `${handle} was founded and is led by ${name}.`,
+  ];
+  if (profile?.bio) blocks.push(`## Founder: ${name}\n${clean(profile.bio, years)}`);
 
   blocks.push(
     [

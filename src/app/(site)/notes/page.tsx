@@ -16,8 +16,7 @@ const DESCRIPTION = "Technical notes from building and running software.";
 
 export async function generateMetadata(): Promise<Metadata> {
   const [profile, sections, showNotes] = await Promise.all([getProfile(), getEnabledSections(), getNotesVisible()]);
-  const name = profile?.full_name || brand.name;
-  const title = `Notes — ${name}`;
+  const title = `Notes | ${profile?.handle || brand.handle}`;
   return {
     title,
     description: DESCRIPTION,

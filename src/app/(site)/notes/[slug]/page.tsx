@@ -24,7 +24,7 @@ export async function generateMetadata({ params }: NotePageProps): Promise<Metad
   const { slug } = await params;
   const [post, profile] = await Promise.all([getNote(slug), getProfile()]);
   if (!post) notFound();
-  return noteMetadata(post, { siteUrl, name: profile?.full_name || brand.name });
+  return noteMetadata(post, { siteUrl, name: profile?.handle || brand.handle });
 }
 
 export default async function NotePage({ params }: NotePageProps) {

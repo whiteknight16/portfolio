@@ -25,8 +25,7 @@ export async function generateMetadata({ params }: ProjectPageProps): Promise<Me
   const [project, profile] = await Promise.all([getProjectBySlug(slug), getProfile()]);
   if (!project) return {};
 
-  const name = profile?.full_name || brand.name;
-  const title = `${project.title} — ${name}`;
+  const title = `${project.title} | ${profile?.handle || brand.handle}`;
   const path = `/projects/${project.slug}`;
   const images = project.cover_image_url ? [project.cover_image_url] : defaultOgImages;
   return {

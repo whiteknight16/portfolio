@@ -17,8 +17,7 @@ const SUB = "Websites, web applications and AI products, built for clients and a
 
 export async function generateMetadata(): Promise<Metadata> {
   const profile = await getProfile();
-  const name = profile?.full_name || brand.name;
-  const title = `Projects — ${name}`;
+  const title = `Projects | ${profile?.handle || brand.handle}`;
   return {
     title,
     description: SUB,

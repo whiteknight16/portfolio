@@ -10,10 +10,10 @@ import { notesVisible, splitProjects } from "@/lib/work-view";
 import { Contact } from "@/components/sections/contact";
 import { Layers } from "@/components/sections/layers";
 import { Hero } from "@/components/sections/hero";
-import { Hire } from "@/components/sections/hire";
 import { Newsletter } from "@/components/sections/newsletter";
 import { NotesPreview } from "@/components/sections/notes-preview";
 import { Reel, type ReelProject } from "@/components/sections/reel";
+import { Services } from "@/components/sections/services";
 import { ShortAnswers } from "@/components/sections/short-answers";
 import { Who } from "@/components/sections/who";
 import { Work } from "@/components/sections/work";
@@ -27,10 +27,10 @@ const ON_SAGE = ["ink", "voice", "green"] as const;
 const ON_GOLD = ["ink", "green", "paper"] as const;
 
 /**
- * The homepage. Reads everything in one parallel round, then renders the
+ * The homepage: Knight Developer only, always "we". Harsh's own story, jobs and
+ * availability for roles are on About. Reads everything in one parallel round, then renders the
  * opening chapters, the sections switched on in the admin (in their order), and
- * the parts that are always there: ways to work together, short answers and
- * contact. Projects are 3D chapters; everything else sits on opaque sheets
+ * the parts that are always there: services, short answers and contact. Projects are 3D chapters; everything else sits on opaque sheets
  * that slide over the 3D, so it reads like a normal page.
  * Every fetcher degrades to null/[] and every section hides itself without
  * data, so an unreachable database still yields a working page.
@@ -77,8 +77,7 @@ export async function SiteHome() {
   };
 
   const years = formatExperienceYears(profile?.career_start_date ?? null);
-  const place = profile?.location?.split(",")[0]?.trim();
-  const title = stripEmphasis(fillYears(profile?.title?.trim() || brand.headline, years)).replace(/\.+$/, "");
+  const place = profile?.location?.trim();
   const handle = profile?.handle || brand.handle;
 
   // Sheets are the opaque stretches between chapters: neighbours share one.
@@ -125,13 +124,13 @@ export async function SiteHome() {
     const node = renderSection(section);
     if (node) add(false, section.id, node);
   }
-  add(false, "hire", <Hire key="hire" />);
+  add(false, "services", <Services key="services" />);
   add(
     false,
     "answers",
     <ShortAnswers
       key="answers"
-      qas={buildInBrief({ siteUrl, profile, projects, experiences, noteCount: showNotes ? posts.length : 0 })}
+      qas={buildInBrief({ siteUrl, profile, projects, experiences, noteCount: 0 }).filter((qa) => qa.about === "agency")}
     />,
   );
 
@@ -147,8 +146,8 @@ export async function SiteHome() {
       photo={sized(sitePhoto.src)}
     >
       <Hero
-        name={profile?.full_name || brand.name}
-        aka={`${title}${place ? ` in ${place}` : ""}, leading ${handle}`}
+        name={handle}
+        aka={`Software agency${place ? ` in ${place}` : ""}`}
         intro={stripEmphasis(fillYears(profile?.headline?.trim() || brand.subline, years))}
       />
       <Who />

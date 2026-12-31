@@ -109,9 +109,9 @@ export function NoteArticle({ post, author, previous, next, showNotes }: NoteArt
             </span>
             <p className="text-[17px]">
               Written by <b className="font-semibold">{author.name}</b>
-              {author.title ? `, ${author.title}` : ""}.{" "}
+              , founder of {author.handle}.{" "}
               <Link href="/about" className="focus-ring rounded-sm font-semibold underline underline-offset-4">
-                More about me
+                About the author
               </Link>
             </p>
           </div>

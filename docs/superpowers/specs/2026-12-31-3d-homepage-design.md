@@ -4,11 +4,11 @@
 
 **What scrolling does**
 1. **Opening (green):** the website drops in and floats. Its pieces lift while the captions appear, and it follows the mouse.
-2. **Photo (cream):** what Harsh does, with real examples.
+2. **Photo (cream):** what we do, with real examples.
 3. **The layers (ink):** the website opens, and each layer gets its turn in front. The interface's pots, shelf and phone lift apart, the backend's code writes itself in, and the data's rows slide in. A layer leaves over the top. At the end they all come back and close.
 4. **Client work (sage), Our own products (gold):** each project's real screen comes to the front of a spiral.
 5. **Notes:** a second 3D picture, a request travelling down through the layers of a FastAPI app and back up. Each note stands up from the page as it scrolls in.
-6. **Experience, ways to work together, answers:** normal pages that slide over the 3D.
+6. **What we build, answers:** normal pages that slide over the 3D.
 7. **Contact (green):** the website is back beside the form.
 
 Projects and the 404 page open with the website, and Notes with the request.
@@ -19,7 +19,7 @@ Projects and the 404 page open with the website, and Notes with the request.
 
 **Colours.** Green, sage, cream and ink, with gold as the accent. Neighbouring rooms must also look good halfway through their change.
 
-**Words.** Professional, complete statements based on the case studies. No jokes and no invented facts. "We" is Knight Developer, a team led by Harsh; "I" is Harsh. Nothing that goes out of date: no years of experience, counts, or what Harsh is doing right now.
+**Words.** Professional, complete statements based on the case studies. No jokes and no invented facts. The site is Knight Developer's: the homepage says "we" and never "I". Harsh is its founder, and his story, jobs and availability for roles are on About. Nothing that goes out of date: no years of experience, counts, or what Harsh is doing right now.
 
 **Share image.** `src/app/opengraph-image.tsx` uses `src/assets/og/website.jpg`, a 1200×630 photo of the homepage without its words. Take it again when the website object changes.
 

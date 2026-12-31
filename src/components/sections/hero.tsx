@@ -25,7 +25,7 @@ const WHO = 0;
 
 type HeroProps = {
   name: string;
-  /** "Full-stack and AI engineer in Delhi, leading Knight Developer". */
+  /** "Software agency in Delhi, India". */
   aka: string;
   /** The opening line, said on arrival. */
   intro: string;

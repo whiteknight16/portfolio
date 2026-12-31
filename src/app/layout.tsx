@@ -13,9 +13,9 @@ const mona = Mona_Sans({
 // (home, about, notes, projects) overrides this with the richer, live
 // profile/content copy. Deliberately a plain string `title` (not a
 // `{ default, template }` object) — the detail pages already build their own
-// full "X — Harsh Pandey" titles, and a parent template would double-suffix
+// full "X | Knight Developer" titles, and a parent template would double-suffix
 // them.
-const defaultTitle = `${brand.name} (${brand.handle}) — ${brand.headline}`;
+const defaultTitle = `${brand.handle}: ${brand.offer}`;
 const defaultDescription = brand.subline;
 
 export const metadata: Metadata = {

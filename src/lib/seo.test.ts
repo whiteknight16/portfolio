@@ -6,10 +6,12 @@ import {
   buildFaqPageJsonLd,
   buildLlmsFullTxt,
   buildLlmsTxt,
+  buildOrganizationJsonLd,
   buildPersonJsonLd,
   buildProfilePageJsonLd,
   buildProjectJsonLd,
   buildRssXml,
+  buildWebsiteJsonLd,
 } from "./seo.ts";
 import type { Experience, Post, Profile, Project } from "./types.ts";
 
@@ -69,16 +71,46 @@ const bare: Post = {
   cover_image_url: null,
 };
 
-test("person JSON-LD carries both names, socials and employer", () => {
+test("person JSON-LD carries socials and both workplaces, and never the agency's name as his own", () => {
   const ld = buildPersonJsonLd({ siteUrl: "https://k.dev", profile: { ...p, socials: { linkedin: L, youtube: Y } }, skills: ["LiveKit"], currentCompany: "BerriBot", school: "REC Sonbhadra" });
-  assert.deepEqual(ld.alternateName, ["Knight Developer", "knightdeveloper"]);
+  assert.equal(ld.name, "Harsh Pandey");
+  assert.equal(ld.url, "https://k.dev/about");
+  assert.equal("alternateName" in ld, false);
   assert.ok((ld.sameAs as string[]).includes(Y));
-  assert.deepEqual(ld.worksFor, { "@type": "Organization", name: "BerriBot" });
+  assert.deepEqual(ld.worksFor, [{ "@id": "https://k.dev/#organization" }, { "@type": "Organization", name: "BerriBot" }]);
   assert.deepEqual(ld.knowsAbout, ["LiveKit"]);
 });
-test("person JSON-LD omits worksFor/alumniOf when unknown", () => {
+test("person JSON-LD without a job or school names only the agency", () => {
   const ld = buildPersonJsonLd({ siteUrl: "https://k.dev", profile: p, skills: [], currentCompany: null, school: null });
-  assert.equal("worksFor" in ld, false); assert.equal("alumniOf" in ld, false);
+  assert.deepEqual(ld.worksFor, [{ "@id": "https://k.dev/#organization" }]); assert.equal("alumniOf" in ld, false);
+});
+test("organization JSON-LD is Knight Developer, founded by the person, with only its own profiles", () => {
+  const own = "https://www.instagram.com/knightdeveloper19/";
+  const profile = { ...p, headline: "We build software.", location: "Delhi, India", socials: { linkedin: L, instagram: own } };
+  const ld = buildOrganizationJsonLd(S, profile);
+  assert.equal(ld["@type"], "Organization");
+  assert.equal(ld.name, "Knight Developer");
+  assert.equal(ld.description, "Knight Developer is a software agency in Delhi, India. We build software.");
+  assert.deepEqual(ld.founder, { "@id": "https://k.dev/#person" });
+  assert.deepEqual(ld.sameAs, [own]);
+  const person = buildPersonJsonLd({ siteUrl: S, profile, skills: [], currentCompany: null, school: null });
+  assert.deepEqual(person.sameAs, [L]);
+});
+test("organization JSON-LD still names the agency without a profile", () => {
+  const ld = buildOrganizationJsonLd(S, null);
+  assert.equal(ld.name, "Knight Developer");
+  assert.equal("sameAs" in ld, false);
+});
+test("website JSON-LD gives Google the site name, published by the agency", () => {
+  const ld = buildWebsiteJsonLd("https://www.k.dev", "Knight Developer");
+  assert.equal(ld.name, "Knight Developer");
+  assert.deepEqual(ld.alternateName, ["knightdeveloper", "k.dev"]);
+  assert.deepEqual(ld.publisher, { "@id": "https://www.k.dev/#organization" });
+});
+test("blog posting is written by the person and published by the agency", () => {
+  const ld = buildBlogPostingJsonLd({ siteUrl: S, post, imageUrl: I });
+  assert.deepEqual(ld.author, { "@id": "https://k.dev/#person" });
+  assert.deepEqual(ld.publisher, { "@id": "https://k.dev/#organization" });
 });
 test("blog posting links its source only when set", () => {
   assert.equal(buildBlogPostingJsonLd({ siteUrl: S, post: { ...post, source_url: "https://youtu.be/x" }, imageUrl: I }).isBasedOn, "https://youtu.be/x");
@@ -93,9 +125,10 @@ test("rss escapes titles and wraps content safely", () => {
 test("rss with no posts is still a valid channel", () => {
   assert.match(buildRssXml({ siteUrl: S, title: "Notes", description: "d", posts: [] }), /<channel>[\s\S]*<\/channel>/);
 });
-test("llms.txt leads with name and handle and lists notes", () => {
+test("llms.txt leads with the agency, then its founder, and lists notes", () => {
   const txt = buildLlmsTxt({ siteUrl: S, profile: p, years: "1.5+", posts: [post], projects: [] });
-  assert.ok(txt.startsWith("# Harsh Pandey (Knight Developer)"));
+  assert.ok(txt.startsWith("# Knight Developer\n\n> Knight Developer is a software agency."));
+  assert.ok(txt.includes("## Founder: Harsh Pandey\n"));
   assert.ok(txt.includes(`- [${post.title}](https://k.dev/notes/${post.slug})`));
   assert.ok(!txt.includes("{years}"));
 });
@@ -162,7 +195,7 @@ const project: Project = {
   updated_at: "2026-03-01T00:00:00Z",
 };
 
-test("project JSON-LD is a web SoftwareApplication by the person", () => {
+test("project JSON-LD is a web SoftwareApplication by the agency", () => {
   assert.deepEqual(buildProjectJsonLd({ siteUrl: S, project, imageUrl: I }), {
     "@context": "https://schema.org",
     "@type": "SoftwareApplication",
@@ -171,17 +204,17 @@ test("project JSON-LD is a web SoftwareApplication by the person", () => {
     url: "https://k.dev/projects/ivf-assistant",
     applicationCategory: "WebApplication",
     operatingSystem: "Web",
-    author: { "@id": "https://k.dev/#person" },
-    creator: { "@id": "https://k.dev/#person" },
+    author: { "@id": "https://k.dev/#organization" },
+    creator: { "@id": "https://k.dev/#organization" },
     keywords: "voice, ai",
     image: I,
     sameAs: ["https://ivf.example", "https://github.com/h/ivf"],
     dateModified: "2026-03-01T00:00:00Z",
   });
 });
-test("project JSON-LD lists the person as a contributor on client work, never the author", () => {
+test("project JSON-LD lists the agency as a contributor on client work, never the author", () => {
   const ld = buildProjectJsonLd({ siteUrl: S, project: { ...project, kind: "client" }, imageUrl: I });
-  assert.deepEqual(ld.contributor, { "@id": "https://k.dev/#person" });
+  assert.deepEqual(ld.contributor, { "@id": "https://k.dev/#organization" });
   assert.equal("author" in ld || "creator" in ld, false);
 });
 test("llms.txt drops the Notes page while Notes is hidden", () => {

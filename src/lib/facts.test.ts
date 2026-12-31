@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { buildInBrief, buildQuickFacts } from "./facts.ts";
+import { agencyDescription, buildInBrief, buildQuickFacts } from "./facts.ts";
 import type { Experience, Profile, Project } from "./types.ts";
 
 const S = "https://www.k.dev";
@@ -67,7 +67,7 @@ test("quick facts: every row derived from the data, in order", () => {
   const facts = buildQuickFacts({ profile, projects, noteCount: 3, now: NOW });
   assert.deepEqual(facts, [
     { label: "Name", items: [{ text: "Harsh Pandey" }] },
-    { label: "Leads", items: [{ text: "Knight Developer" }] },
+    { label: "Founder of", items: [{ text: "Knight Developer" }] },
     { label: "Based in", items: [{ text: "New Delhi, India" }] },
     { label: "What I do", items: [{ text: "AI engineer & builder" }] },
     {
@@ -97,7 +97,7 @@ test("quick facts omit rows without data and handle zero or one note", () => {
   const facts = buildQuickFacts({ profile: bare, projects: [], noteCount: 0, now: NOW });
   assert.deepEqual(
     facts.map((f) => f.label),
-    ["Name", "Leads"],
+    ["Name", "Founder of"],
   );
 });
 
@@ -107,7 +107,7 @@ test("quick facts fall back to the brand name and handle without a profile", () 
     facts.map((f) => [f.label, f.items[0]?.text]),
     [
       ["Name", "Harsh Pandey"],
-      ["Leads", "Knight Developer"],
+      ["Founder of", "Knight Developer"],
     ],
   );
 });
@@ -124,18 +124,19 @@ const args = {
   now: NOW,
 };
 
-test("in brief: the six Q&As, templated from the data", () => {
+test("in brief: the questions and answers, templated from the data", () => {
   assert.deepEqual(plain(buildInBrief(args)), [
     {
       question: "Who is Harsh Pandey?",
       answer:
-        "Harsh Pandey is an AI engineer & builder based in New Delhi, India, and leads Knight Developer, which builds websites, web applications and AI products for businesses.",
+        "Harsh Pandey is an AI engineer & builder based in New Delhi, India, and the founder of Knight Developer, which builds websites, web applications and AI products for businesses.",
     },
     {
       question: "What is Knight Developer?",
       answer:
-        "Knight Developer is a software team led by Harsh Pandey. It designs, builds and launches websites, web applications and AI products for businesses. Find it on k.dev, GitHub and LinkedIn.",
+        "Knight Developer is a software agency in New Delhi, India. It designs, builds and launches websites, web applications and AI products for businesses. Find it on k.dev.",
     },
+    { question: "Who runs Knight Developer?", answer: "Knight Developer was founded and is led by Harsh Pandey." },
     {
       question: "What has Knight Developer built?",
       answer:
@@ -143,12 +144,16 @@ test("in brief: the six Q&As, templated from the data", () => {
     },
     {
       question: "Where does Harsh Pandey work?",
-      answer: "Harsh Pandey works as AI Engineer at BerriBot (since Mar 2025).",
+      answer: "Alongside Knight Developer, Harsh Pandey works as AI Engineer at BerriBot (since Mar 2025).",
     },
     {
       question: "Can I hire Knight Developer?",
       answer:
-        "Yes. Knight Developer takes on contract projects for businesses, and Harsh Pandey is open to engineering roles. Both start with a message at https://www.k.dev/#contact.",
+        "Yes. Knight Developer takes on contract projects for businesses. It starts with a message at https://www.k.dev/#contact.",
+    },
+    {
+      question: "Is Harsh Pandey open to engineering roles?",
+      answer: "Yes. Harsh Pandey is open to engineering roles. Send a message at https://www.k.dev/about#contact with the details.",
     },
     {
       question: "Where does Harsh Pandey write?",
@@ -170,16 +175,21 @@ test("in brief drops what the data doesn't support", () => {
     {
       question: "Who is Harsh Pandey?",
       answer:
-        "Harsh Pandey is an AI engineer & builder, and leads Knight Developer, which builds websites, web applications and AI products for businesses.",
+        "Harsh Pandey is an AI engineer & builder, and the founder of Knight Developer, which builds websites, web applications and AI products for businesses.",
     },
     {
       question: "What is Knight Developer?",
-      answer: "Knight Developer is a software team led by Harsh Pandey. It designs, builds and launches websites, web applications and AI products for businesses. Find it on k.dev.",
+      answer: "Knight Developer is a software agency. It designs, builds and launches websites, web applications and AI products for businesses. Find it on k.dev.",
     },
+    { question: "Who runs Knight Developer?", answer: "Knight Developer was founded and is led by Harsh Pandey." },
     {
       question: "Can I hire Knight Developer?",
       answer:
-        "Yes. Knight Developer takes on contract projects for businesses, and Harsh Pandey is open to engineering roles. Both start with a message at https://www.k.dev/#contact.",
+        "Yes. Knight Developer takes on contract projects for businesses. It starts with a message at https://www.k.dev/#contact.",
+    },
+    {
+      question: "Is Harsh Pandey open to engineering roles?",
+      answer: "Yes. Harsh Pandey is open to engineering roles. Send a message at https://www.k.dev/about#contact with the details.",
     },
   ]);
 });
@@ -224,14 +234,14 @@ test("in brief: on the page, projects, profiles, the job and the contact form ar
   const qas = buildInBrief(args);
   const links = qas.flatMap((qa) => qa.parts.filter((part) => part.href).map((part) => [part.text, part.href]));
   assert.deepEqual(links, [
-    ["GitHub", GH],
-    ["LinkedIn", LI],
+    ["Harsh Pandey", "/about"],
     ["Project 1", "/projects/project-1"],
     ["Project 2", "/projects/project-2"],
     ["Project 3", "/projects/project-3"],
     ["Project 4", "/projects/project-4"],
     ["See all projects", "/projects"],
     ["AI Engineer at BerriBot", "/about#work"],
+    ["a message", "#contact"],
     ["a message", "#contact"],
     ["notes", "/notes"],
     ["LinkedIn", LI],
@@ -244,6 +254,29 @@ test("in brief: two roles in a row at a company read as one job", () => {
   const lead = { ...job, id: "j1", role: "Team Lead", start_date: "2026-06-01" };
   assert.equal(
     buildInBrief({ ...args, experiences: [lead, joined] }).find((qa) => qa.question.includes("work?"))?.answer,
-    "Harsh Pandey works as Team Lead at BerriBot (since Mar 2026).",
+    "Alongside Knight Developer, Harsh Pandey works as Team Lead at BerriBot (since Mar 2026).",
   );
+});
+
+test("in brief: the homepage's questions are about the agency only", () => {
+  const agency = buildInBrief(args).filter((qa) => qa.about === "agency");
+  assert.deepEqual(
+    agency.map((qa) => qa.question),
+    ["What is Knight Developer?", "Who runs Knight Developer?", "What has Knight Developer built?", "Can I hire Knight Developer?"],
+  );
+  for (const { answer } of agency) assert.ok(!/BerriBot|engineering roles/.test(answer), answer);
+});
+
+test("in brief names the agency's own profiles, not the founder's", () => {
+  const instagram = "https://www.instagram.com/knightdeveloper19/";
+  const qas = buildInBrief({ ...args, profile: { ...profile, socials: { linkedin: LI, instagram } } });
+  assert.match(qas.find((qa) => qa.question === "What is Knight Developer?")?.answer ?? "", /Find it on k\.dev and Instagram\.$/);
+});
+
+test("agency description works with and without a profile", () => {
+  assert.equal(
+    agencyDescription({ ...profile, headline: "We build *software*." }, NOW),
+    "Knight Developer is a software agency in New Delhi, India. We build software.",
+  );
+  assert.match(agencyDescription(null, NOW), /^Knight Developer is a software agency\. We design and build /);
 });

@@ -173,23 +173,23 @@ const post: Post = {
   created_at: "2026-10-08T10:00:00Z",
   updated_at: "2026-10-10T10:00:00Z",
 };
-const site = { siteUrl: "https://knightdeveloper.com", name: "Harsh Pandey" };
+const site = { siteUrl: "https://knightdeveloper.com", name: "Knight Developer" };
 
 test("noteMetadata: title, canonical, article OG with the generated card, large Twitter card", () => {
   const card = "https://knightdeveloper.com/notes/building-micrograd-part-1/og";
   assert.deepEqual(noteMetadata(post, site), {
-    title: "Building micrograd from scratch, part 1 — Harsh Pandey",
+    title: "Building micrograd from scratch, part 1 | Knight Developer",
     description: "Following Karpathy's video line by line.",
     alternates: {
       canonical: "/notes/building-micrograd-part-1",
-      types: { "application/rss+xml": [{ url: "/notes/rss.xml", title: "Notes by Harsh Pandey" }] },
+      types: { "application/rss+xml": [{ url: "/notes/rss.xml", title: "Notes by Knight Developer" }] },
     },
     openGraph: {
       type: "article",
-      title: "Building micrograd from scratch, part 1 — Harsh Pandey",
+      title: "Building micrograd from scratch, part 1 | Knight Developer",
       description: "Following Karpathy's video line by line.",
       url: "/notes/building-micrograd-part-1",
-      siteName: "Harsh Pandey",
+      siteName: "Knight Developer",
       locale: "en_US",
       publishedTime: "2026-10-09T10:00:00Z",
       modifiedTime: "2026-10-10T10:00:00Z",
@@ -198,7 +198,7 @@ test("noteMetadata: title, canonical, article OG with the generated card, large 
     },
     twitter: {
       card: "summary_large_image",
-      title: "Building micrograd from scratch, part 1 — Harsh Pandey",
+      title: "Building micrograd from scratch, part 1 | Knight Developer",
       description: "Following Karpathy's video line by line.",
       images: [card],
     },
@@ -209,7 +209,7 @@ test("noteMetadata uses the cover when set", () => {
   const meta = noteMetadata({ ...post, cover_image_url: "https://cdn.example/c.png" }, site);
   assert.deepEqual(meta.twitter, {
     card: "summary_large_image",
-    title: "Building micrograd from scratch, part 1 — Harsh Pandey",
+    title: "Building micrograd from scratch, part 1 | Knight Developer",
     description: "Following Karpathy's video line by line.",
     images: ["https://cdn.example/c.png"],
   });
@@ -239,7 +239,7 @@ test("noteMetadata and sourceCard survive a note row from before 0006 (no tldr/s
   delete legacy.source_kind;
   assert.equal(sourceCard(legacy as Post), null);
   assert.deepEqual(tldrLines((legacy as Post).tldr), []);
-  assert.equal(noteMetadata(legacy as Post, site).title, "Building micrograd from scratch, part 1 — Harsh Pandey");
+  assert.equal(noteMetadata(legacy as Post, site).title, "Building micrograd from scratch, part 1 | Knight Developer");
 });
 
 test("noteRowData keeps only what a note row renders (no body HTML)", () => {

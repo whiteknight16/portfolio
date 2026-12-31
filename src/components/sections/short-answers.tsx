@@ -4,8 +4,8 @@ import { SectionHeading } from "@/components/sections/section-heading";
 import type { LinkedQA } from "@/lib/facts";
 
 /**
- * "The short answers": plain questions and answers about Harsh from
- * `buildInBrief`, shared by the homepage and About so they never disagree.
+ * "The short answers": plain questions and answers from
+ * `buildInBrief`, shared by the homepage (the agency) and About (Harsh too) so they never disagree.
  * Written for people skimming, and for search and AI assistants to quote.
  */
 export function ShortAnswers({ qas }: { qas: LinkedQA[] }) {

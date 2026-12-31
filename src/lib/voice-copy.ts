@@ -1,7 +1,7 @@
 /**
  * What the homepage says out loud: the questions a visitor can ask and the
  * answers. Edit the words here. (The opening line is the profile headline from
- * the admin.) "We" is Knight Developer; "I" is Harsh.
+ * the admin.) Always "we": Knight Developer.
  */
 
 export type VoiceAnswer = {
@@ -36,7 +36,7 @@ export const VOICE_ANSWERS: VoiceAnswer[] = [
     question: "What do you do?",
     answer:
       "We build websites, web applications and AI products for businesses. We handle the whole job: requirements, design, development, launch and handover.",
-    link: { label: "About Harsh", href: "/about" },
+    link: { label: "Meet our founder", href: "/about" },
   },
   {
     question: "What have you built?",
@@ -52,7 +52,7 @@ export const VOICE_ANSWERS: VoiceAnswer[] = [
   },
   {
     question: "Can we work together?",
-    answer: "Yes. Knight Developer takes on contract projects for businesses, and I'm open to engineering roles. Send us the details and we'll reply by email.",
+    answer: "Yes. Knight Developer takes on contract projects for businesses. Send us the details and we'll reply by email.",
     link: { label: "Get in touch", href: "/#contact" },
   },
 ];

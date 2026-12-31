@@ -3,12 +3,20 @@
  * Changing the brand copy should only ever touch this file.
  */
 
+/**
+ * The site is Knight Developer's: `handle` is its name everywhere (nav, page
+ * titles, search data). `name` is its founder, who appears on About, as the
+ * author of notes and in the footer.
+ */
 export const brand = {
   name: "Harsh Pandey",
   handle: "Knight Developer",
+  /** The founder's job title. */
   headline: "Full-stack and AI engineer",
+  /** What the business makes, for the homepage title. */
+  offer: "websites, web apps and AI products",
   subline:
-    "At Knight Developer, we design and build websites, web applications and AI products for businesses, from requirements to production.",
+    "We design and build websites, web applications and AI products for businesses, from requirements to production.",
   email: "harshp6421@gmail.com",
 } as const;
 
@@ -38,7 +46,7 @@ export const siteUrl = rawSiteUrl.replace(/\/+$/, "");
  * the root layout's, so such pages set `types: rssAlternateTypes` to keep
  * the feed advertised.
  */
-export const rssFeed = { url: "/notes/rss.xml", title: `Notes by ${brand.name}` };
+export const rssFeed = { url: "/notes/rss.xml", title: `Notes by ${brand.handle}` };
 export const rssAlternateTypes = { "application/rss+xml": [rssFeed] };
 
 /**
@@ -53,7 +61,7 @@ export const defaultOgImages = ["/opengraph-image"];
  * replaces the root layout's wholesale, so every page spreads this in
  * (like `rssAlternateTypes` / `defaultOgImages`).
  */
-export const openGraphBase = { siteName: brand.name, locale: "en_US" } as const;
+export const openGraphBase = { siteName: brand.handle, locale: "en_US" } as const;
 
 /**
  * IndexNow key (src/lib/indexnow.ts). Public by design: search engines verify

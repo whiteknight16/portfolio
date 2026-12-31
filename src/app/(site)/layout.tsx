@@ -10,11 +10,11 @@ import {
   getSkillsByCategory,
 } from "@/lib/content";
 import { brand, siteUrl } from "@/lib/config";
-import { buildPersonJsonLd, buildWebsiteJsonLd } from "@/lib/seo";
+import { buildOrganizationJsonLd, buildPersonJsonLd, buildWebsiteJsonLd } from "@/lib/seo";
 
 /**
  * Public site chrome. This route group wraps all public pages with the nav,
- * footer and the site-wide Person/WebSite JSON-LD, without touching `/admin`
+ * footer and the site-wide Organization/Person/WebSite JSON-LD, without touching `/admin`
  * (its layout lives at `src/app/admin/(dashboard)/layout.tsx`).
  */
 export default async function SiteLayout({ children }: { children: ReactNode }) {
@@ -35,6 +35,7 @@ export default async function SiteLayout({ children }: { children: ReactNode }) 
   const jsonLd = {
     "@context": "https://schema.org",
     "@graph": [
+      buildOrganizationJsonLd(siteUrl, profile),
       buildPersonJsonLd({
         siteUrl,
         profile,
@@ -42,14 +43,14 @@ export default async function SiteLayout({ children }: { children: ReactNode }) 
         currentCompany: currentExperience?.company ?? null,
         school: education[0]?.institution ?? null,
       }),
-      buildWebsiteJsonLd(siteUrl, name),
+      buildWebsiteJsonLd(siteUrl, handle),
     ],
   };
 
   return (
     <div className="flex min-h-dvh flex-col">
       <JsonLd data={jsonLd} />
-      <SiteNav name={name} showNotes={showNotes} />
+      <SiteNav name={handle} showNotes={showNotes} />
       <main className="flex-1">{children}</main>
       <SiteFooter name={name} handle={handle} socials={profile?.socials} showNotes={showNotes} />
     </div>
